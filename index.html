@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZjYpnM/RCI3hgrRFs+UNdJHEThL3b65Bsj1IYv/rj1A='; style-src 'sha256-NgSs9DnKYPS12f3whDPRyU32FxEWOmzAPHnEWxncwoE='; connect-src 'self' https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-s1zJuQBcE7xUoyA7aOSRPt/wNgGRCX/MouJQ0SW4QP8='; style-src 'sha256-Sy7NavDQw6Q+d5RkaN0Sz0Gw4pncsmA3uoD6uVymVlE='; connect-src 'self' https://api.github.com; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
@@ -86,6 +86,14 @@ legend{font-weight:600;padding:0}
 .has .flag.tr{width:27px;height:18px}
 .bar .flag.tr{flex:none;width:39px;height:26px;margin:0;box-shadow:0 0 0 1px #ffffffb3}
 .pick .flag.tr{width:33px;height:22px}
+.thumb{display:block;width:60px;height:40px;background:center/cover no-repeat var(--line)}
+.thumb.tr{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 100'%3E%3Cpath fill='%23e30a17' d='M0 0h150v100H0z'/%3E%3Ccircle cx='50' cy='50' r='25' fill='%23fff'/%3E%3Ccircle cx='56.25' cy='50' r='20' fill='%23e30a17'/%3E%3Cpath fill='%23fff' d='M69.583 50.000L92.196 42.653L78.220 61.888L78.220 38.112L92.196 57.347Z'/%3E%3C/svg%3E")}
+.pick.pic{width:auto;height:auto;padding:5px}
+#bgd{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat}
+#bgd.tr{background:#e30a17}
+.bgtr .page{position:relative}
+.bgtr .page::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:34vh;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='25 25 69.6 50'%3E%3Ccircle cx='50' cy='50' r='25' fill='%23fff'/%3E%3Ccircle cx='56.25' cy='50' r='20' fill='%23e30a17'/%3E%3Cpath fill='%23fff' d='M69.583 50.000L92.196 42.653L78.220 61.888L78.220 38.112L92.196 57.347Z'/%3E%3C/svg%3E") center/auto 76% no-repeat;pointer-events:none}
+.withbg .page{margin-top:34vh;margin-bottom:12vh;padding-bottom:2rem;background:var(--fog);border-radius:4px}
 .pick.wide{width:auto;padding:8px 14px}
 input[type=color]{width:5rem;padding:.2rem;cursor:pointer}
 ul.items{list-style:none;margin:0;padding:0}
@@ -103,7 +111,10 @@ dialog{border:0;border-top:6px solid var(--bar);padding:1.5rem;width:min(32rem,c
 dialog::backdrop{background:#10303fb3}
 .pw{font:600 1.05rem/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;background:var(--fog);padding:.7rem;margin-top:.75rem;user-select:all}
 #toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);background:var(--bar);color:#fff;padding:.7rem 1.2rem;border-radius:4px;max-width:calc(100vw - 2rem);border:2px solid #fff}
-@media(max-width:720px){.gate main{max-width:none}
+@media(max-width:720px){
+.bgtr .page::before{height:24vh}
+.withbg .page{margin:24vh .6rem 8vh}
+.gate main{max-width:none}
 .gate{grid-template-columns:minmax(0,1fr);align-content:start;gap:1.5rem;padding:1.5rem 1rem}
 .band{height:clamp(8rem,26vh,13rem)}
 .sec{grid-template-columns:1fr}
@@ -191,16 +202,17 @@ async function gh(url,token,opt={}){
   catch{throw err('GitHub’a ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.')}
 }
 const parseVault=t=>{const v=JSON.parse(t);if(v.v!==1||!Array.isArray(v.u))throw err('Kasa dosyası okunamadı.');return v};
-async function apiRead(loc,token){
-  const r=await gh(urlOf(loc,FILE),token);
+async function apiFile(loc,token,name){
+  const r=await gh(urlOf(loc,name),token);
   if(r.status===404)return null;
   if(r.status===401)throw err('GitHub anahtarı geçersiz ya da süresi dolmuş. “Yöneticiler” sayfasından yenileyin.');
   if(!r.ok)throw err('GitHub isteği reddetti (kod '+r.status+'). Biraz sonra yeniden deneyin.');
-  const j=await r.json();return{vault:parseVault(td.decode(un64(j.content))),sha:j.sha};
+  const j=await r.json();return{text:td.decode(un64(j.content)),sha:j.sha};
 }
-async function put(loc,token,vault,sha){
+async function apiRead(loc,token){const f=await apiFile(loc,token,FILE);return f&&{vault:parseVault(f.text),sha:f.sha}}
+async function put(loc,token,vault,sha,name=FILE){
   const body={message:'Kasa güncellendi',content:b64(te.encode(JSON.stringify(vault)))};if(sha)body.sha=sha;
-  const r=await gh(urlOf(loc,FILE),token,{method:'PUT',body:JSON.stringify(body)});
+  const r=await gh(urlOf(loc,name),token,{method:'PUT',body:JSON.stringify(body)});
   if(r.status===409||r.status===422)return null;
   if(r.status===401)throw err('GitHub anahtarı geçersiz ya da süresi dolmuş. “Yöneticiler” sayfasından yenileyin.');
   if(r.status===403||r.status===404)throw err('GitHub anahtarının bu depoya yazma izni yok. Depo seçimini ve “Contents: Read and write” iznini kontrol edin.');
@@ -224,7 +236,7 @@ async function load(){
 
 /* ---------- oturum: yalnızca bellekte tutulur ---------- */
 let S=null, view='links', query='', last=Date.now();
-function lock(msg){S=null;query='';view='links';document.querySelectorAll('dialog').forEach(d=>d.remove());applyLook(null);root.replaceChildren();start(msg)}
+function lock(msg){S=null;query='';view='links';document.querySelectorAll('dialog').forEach(d=>d.remove());applyLook(null);dropPics();root.replaceChildren();start(msg)}
 async function openWith(s,file){
   const v=file.vault, rec=v.u.find(u=>u.id===s.id);
   if(!rec)throw Object.assign(err('Bu hesabın erişimi kaldırılmış veya şifresi yenilenmiş.'),{gone:true});
@@ -346,11 +358,55 @@ const lum=x=>{const[r,g,b]=rgb(x).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.0
 const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 /* Seçilen renk ne olursa olsun yazılar okunur kalana kadar tonu ayarlar. */
 const until=(col,bg,min,to)=>{for(let i=0;i<40&&ratio(col,bg)<min;i++)col=mix(col,to,.92);return col};
-const lookOf=w=>{const l=w&&w.links.look||{};return{name:typeof l.name==='string'&&l.name.trim()||'Link kasası',color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color:COLORS[0][2],dark:!!l.dark}};
+const imageOf=(w,bg)=>w&&typeof bg==='string'&&(w.links.images||[]).find(x=>'img:'+x.id===bg);
+const lookOf=w=>{const l=w&&w.links.look||{};return{name:typeof l.name==='string'&&l.name.trim()||'Link kasası',color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color:COLORS[0][2],dark:!!l.dark,bg:l.bg==='tr'||imageOf(w,l.bg)?l.bg:''}};
 const VARS=['fog','sheet','ink','soft','line','blue','red','bar','field','edge','note'];
+/* Resimler depoda ayrı ve şifreli dosyalardır; her birinin anahtarı şifreli kasanın içindedir. */
+const pics=new Map(), bgd=h('div',{id:'bgd',hidden:true,'aria-hidden':'true'});document.body.prepend(bgd);
+let bgNow='';
+const picFile=id=>'resim-'+id+'.json';
+async function picUrl(m){
+  if(pics.has(m.id))return pics.get(m.id);
+  const s=S;let text=null;
+  if(!s.full)try{const r=await fetch('./'+picFile(m.id),{credentials:'omit'});if(r.ok)text=await r.text()}catch{}
+  if(!text){const f=await apiFile(s.vault.loc,s.full?s.admin.token:null,picFile(m.id));if(!f)throw err('Resim bulunamadı.');text=f.text}
+  const raw=await unseal(await aes(un64(m.key)),JSON.parse(text),'resim|'+m.id);
+  if(!S)throw err('Kilitli.');
+  if(!pics.has(m.id))pics.set(m.id,URL.createObjectURL(new Blob([raw],{type:m.type==='image/webp'?'image/webp':'image/jpeg'})));
+  return pics.get(m.id);
+}
+function setBg(v){
+  if(v===bgNow)return;bgNow=v;
+  document.body.classList.toggle('withbg',!!v);document.body.classList.toggle('bgtr',v==='tr');bgd.hidden=!v;bgd.className=v==='tr'?'tr':'';bgd.style.backgroundImage='';
+  if(!v||v==='tr')return;
+  const id=v.slice(4),show=u=>{if(bgNow===v)bgd.style.backgroundImage='url("'+u+'")'};
+  if(pics.has(id))return show(pics.get(id));
+  picUrl(imageOf(S,v)).then(show).catch(()=>{if(S&&bgNow===v){setBg('');toast('Arka plan resmi yüklenemedi')}});
+}
+function dropPics(){for(const u of pics.values())URL.revokeObjectURL(u);pics.clear()}
+/* Resmi küçültür ve yeniden kodlar; konum gibi gizli fotoğraf bilgileri de böylece silinir. */
+async function shrink(file){
+  let bmp;try{bmp=await createImageBitmap(file)}catch{throw err('Bu dosya açılamadı. JPG, PNG veya WebP resmi seçin.')}
+  for(let side=1920,q=.85;;side*=.8,q=Math.max(.6,q-.07)){
+    const k=Math.min(1,side/Math.max(bmp.width,bmp.height)),cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.round(bmp.width*k));cv.height=Math.max(1,Math.round(bmp.height*k));
+    const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(bmp,0,0,cv.width,cv.height);
+    const to=t=>new Promise(r=>cv.toBlob(r,t,q));let b=await to('image/webp');if(!b||b.type!=='image/webp')b=await to('image/jpeg');
+    if(!b)throw err('Resim işlenemedi.');if(b.size<=600000)return b;
+  }
+}
+async function uploadPic(id,blob){
+  const key=rnd(32),o=await seal(await aes(key),new Uint8Array(await blob.arrayBuffer()),'resim|'+id);
+  for(let n=0;n<4;n++){if(await put(S.vault.loc,S.admin.token,o,null,picFile(id)))return{id,key:b64(key),type:blob.type};await new Promise(r=>setTimeout(r,500*(n+1)))}
+  throw err('Resim yüklenemedi. Yeniden deneyin.');
+}
+async function deletePic(id){
+  try{const f=await apiFile(S.vault.loc,S.admin.token,picFile(id));if(f)await gh(urlOf(S.vault.loc,picFile(id)),S.admin.token,{method:'DELETE',body:JSON.stringify({message:'Kasa güncellendi',sha:f.sha})})}catch(e){console.warn('Resim dosyası silinemedi')}
+}
+const MAXPIC=12;
 function applyLook(l){
   const st=document.documentElement.style;for(const v of VARS)st.removeProperty('--'+v);st.colorScheme='';
-  document.title=l?l.name:'Giriş';if(!l||(l.color===COLORS[0][2]&&!l.dark))return;
+  document.title=l?l.name:'Giriş';setBg(l?l.bg:'');if(!l||(l.color===COLORS[0][2]&&!l.dark))return;
   const k=l.color,p=l.dark?
     {fog:mix(k,'#0e1418',.1),sheet:mix(k,'#182026',.1),ink:'#e8eef1',soft:'#a9b7bf',line:mix(k,'#43505a',.2),red:'#ff938b',field:'#10161a',edge:'#7d8d97',note:'#3b3214'}:
     {fog:mix(k,'#ffffff',.08),sheet:mix(k,'#ffffff',.015),ink:mix(k,'#101a20',.2),soft:mix(k,'#4c5a62',.12),line:mix(k,'#d5dbde',.2),red:'#b92b27',field:'#ffffff',edge:'#7f8f98',note:'#fff8df'};
@@ -410,14 +466,40 @@ function editLook(){
   const l=lookOf(S),preset=COLORS.some(x=>x[2]===l.color);
   const col=h('input',{type:'color',name:'custom',value:l.color,'aria-label':'Kendi renginiz',oninput:()=>{own.checked=true;show()}});
   const own=h('input',{type:'radio',name:'color',value:'own',checked:!preset,'aria-label':'Kendi rengim'});
-  const read=d=>({name:d.get('name').trim(),color:(d.get('color')==='own'?d.get('custom'):d.get('color')).toLowerCase(),dark:d.get('mode')==='dark'});
+  const read=d=>({name:d.get('name').trim(),color:(d.get('color')==='own'?d.get('custom'):d.get('color')).toLowerCase(),dark:d.get('mode')==='dark',bg:d.get('bg')||''});
+  /* arka plan */
+  const fresh=new Map(),done=new Map(),gone=new Set(),tiles=h('div',{class:'picks'});
+  const form=()=>tiles.closest('form'),chosen=()=>form().elements.bg.value;
+  const tile=(v,on,label,cls)=>{const t=h('span',{class:'thumb '+(cls||'')}),r=radio('bg',v,on,label,t);r.classList.add('pic');return[r,t]};
+  const addTile=(id,on,n)=>{const[r,t]=tile('img:'+id,on,'Resim '+n);tiles.append(r);return t};
+  tiles.append(radio('bg','',!l.bg,'Düz renk','Düz',true),tile('tr',l.bg==='tr','Türk bayrağı','tr')[0]);
+  (S.links.images||[]).forEach((m,i)=>{const t=addTile(m.id,l.bg==='img:'+m.id,i+1);picUrl(m).then(u=>t.style.backgroundImage='url("'+u+'")').catch(()=>{})});
+  const del=btn('Seçili resmi sil',()=>{const v=chosen();gone.add(v.slice(4));form().querySelector('[name=bg][value="'+v+'"]').closest('label').remove();form().querySelector('[name=bg][value=""]').checked=true;show()},'text red');
+  const note=h('p',{class:'err',role:'alert'});
+  const file=h('input',{type:'file',accept:'image/*',hidden:true,'aria-label':'Resim dosyası',onchange:async()=>{
+    const f=file.files[0];file.value='';note.textContent='';if(!f)return;up.disabled=true;up.textContent='Hazırlanıyor…';
+    try{
+      if(tiles.querySelectorAll('[value^="img:"]').length>=MAXPIC)throw err('En fazla '+MAXPIC+' resim saklanabilir. Önce birini silin.');
+      const b=await shrink(f);if(!S||!tiles.isConnected)return;
+      const id=uid(),u=URL.createObjectURL(b);fresh.set(id,b);pics.set(id,u);
+      addTile(id,true,tiles.querySelectorAll('[value^="img:"]').length+1).style.backgroundImage='url("'+u+'")';show();
+    }catch(x){note.textContent=say(x)}finally{up.disabled=false;up.textContent='Resim yükle'}
+  }});
+  const up=btn('Resim yükle',()=>file.click());
   const kids=[field('Sayfa adı','name',{required:true,maxlength:60,value:l.name}),
+    h('fieldset',{},h('legend',{},'Arka plan'),tiles,h('div',{class:'row picks'},up,del),file,note),
     h('fieldset',{},h('legend',{},'Renk'),h('div',{class:'picks'},COLORS.map(x=>{const dot=h('span',{class:'dot'});dot.style.background=x[2];return radio('color',x[2],l.color===x[2],x[1],dot)}),h('label',{class:'pick wide'},own,'Kendi rengim')),col),
     h('fieldset',{},h('legend',{},'Zemin'),h('div',{class:'picks'},radio('mode','light',!l.dark,'Açık','Açık',true),radio('mode','dark',l.dark,'Koyu','Koyu',true))),
     h('p',{class:'hint'},'Bu görünümü sayfaya giren herkes görür.')];
-  modal('Görünüm',kids,'Kaydet',async d=>{const n=read(d);if(!n.name)throw err('Sayfa adı yazın.');await commit(w=>{w.links.look=n});toast('Görünüm kaydedildi')});
-  const dlg=document.querySelector('dialog:last-of-type'),show=()=>applyLook(read(new FormData(dlg.querySelector('form'))));
-  dlg.addEventListener('change',show);dlg.addEventListener('close',()=>applyLook(S?lookOf(S):null));
+  modal('Görünüm',kids,'Kaydet',async d=>{const n=read(d);if(!n.name)throw err('Sayfa adı yazın.');
+    const old=[...gone].filter(id=>!fresh.has(id)),id=n.bg.slice(4);let add=null;
+    if(fresh.has(id)){add=done.get(id)||await uploadPic(id,fresh.get(id));done.set(id,add)}
+    await commit(w=>{const a=(w.links.images||[]).filter(m=>!old.includes(m.id)&&!(add&&m.id===add.id));if(add)a.push(add);w.links.images=a;w.links.look=n});
+    for(const x of old)await deletePic(x);
+    toast('Görünüm kaydedildi')});
+  const dlg=document.querySelector('dialog:last-of-type'),show=()=>{del.hidden=!chosen().startsWith('img:');applyLook(read(new FormData(dlg.querySelector('form'))))};
+  del.hidden=!l.bg.startsWith('img:');
+  dlg.addEventListener('change',e=>{if(e.target===file)return;if(e.target.name==='bg'&&e.target.value==='tr')dlg.querySelector('[name=color][value="'+COLORS[1][2]+'"]').checked=true;show()});dlg.addEventListener('close',()=>{applyLook(S?lookOf(S):null);const keep=S?(S.links.images||[]).map(m=>m.id):[];for(const id of fresh.keys())if(!keep.includes(id)&&pics.has(id)){URL.revokeObjectURL(pics.get(id));pics.delete(id)}});
 }
 
 /* ---------- pencereler ---------- */
