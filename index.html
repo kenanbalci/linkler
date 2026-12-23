@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y7mIrIzEYNaDKwKu9p0uz76qZxpeurhX5Vn0bEU2RgM='; style-src 'sha256-ZrFlQliGwW2MomGrhbR5eOW44tR4KRWZSEX5AcUMFOg='; connect-src 'self' https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y7mIrIzEYNaDKwKu9p0uz76qZxpeurhX5Vn0bEU2RgM='; style-src 'sha256-VWGdfDmNeW/ACGNpRDBV5iRXnFENRHv414AtEg8gKzs='; connect-src 'self' https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
@@ -36,10 +36,10 @@ textarea{min-height:4.5rem;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
 .end{justify-content:flex-end;margin-top:1.5rem}
 /* giriş */
-.gate{min-height:100vh;display:grid;grid-template-columns:minmax(5rem,26vw) 1fr;background:var(--sheet)}
-.band{background:linear-gradient(var(--blue) 0 33.33%,var(--yel) 33.33% 66.66%,var(--blue) 66.66%)}
-.gate main{padding:clamp(1.5rem,12vh,8rem) clamp(1.25rem,6vw,6rem);max-width:44rem}
-.gate form{max-width:27rem;margin-top:1.25rem}
+.gate{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(1.5rem,5vw,5rem);align-items:center;padding:2rem clamp(1.5rem,5vw,5rem);background:#e30a17}
+.band{height:min(56vh,34rem);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='25 25 69.6 50'%3E%3Ccircle cx='50' cy='50' r='25' fill='%23fff'/%3E%3Ccircle cx='56.25' cy='50' r='20' fill='%23e30a17'/%3E%3Cpath fill='%23fff' d='M69.583 50.000L92.196 42.653L78.220 61.888L78.220 38.112L92.196 57.347Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.gate main{background:var(--sheet);padding:clamp(1.5rem,3vw,2.5rem);border-radius:4px;min-width:0;max-width:34rem;width:100%}
+.gate form{margin-top:1.25rem}
 .gate form .main{margin-top:1.5rem;width:100%}
 .gate ol{padding-left:1.2rem;margin:1rem 0}
 .gate li{margin:.35rem 0}
@@ -82,9 +82,9 @@ dialog{border:0;border-top:6px solid var(--yel);padding:1.5rem;width:min(32rem,c
 dialog::backdrop{background:#10303fb3}
 .pw{font:600 1.05rem/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;background:var(--fog);padding:.7rem;margin-top:.75rem;user-select:all}
 #toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7rem 1.2rem;border-radius:4px;max-width:calc(100vw - 2rem);border:2px solid #fff}
-@media(max-width:720px){
-.gate{grid-template-columns:1fr;grid-template-rows:4.5rem 1fr}
-.band{background:linear-gradient(90deg,var(--blue) 0 33.33%,var(--yel) 33.33% 66.66%,var(--blue) 66.66%)}
+@media(max-width:720px){.gate main{max-width:none}
+.gate{grid-template-columns:minmax(0,1fr);align-content:start;gap:1.5rem;padding:1.5rem 1rem}
+.band{height:clamp(8rem,26vh,13rem)}
 .sec{grid-template-columns:1fr}
 .items li{flex-direction:column}.items .act{margin-left:-.45rem}
 }
