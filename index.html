@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-odkz5IVfI0vZ81e4M+Zjow19i6AfGUdWUMDTGyAxrnc='; style-src 'sha256-JWEVYI7K2XZqT1+3qeNkwZpcpWnnc5/LTvMlfy59ZVM='; connect-src 'self' https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZjYpnM/RCI3hgrRFs+UNdJHEThL3b65Bsj1IYv/rj1A='; style-src 'sha256-NgSs9DnKYPS12f3whDPRyU32FxEWOmzAPHnEWxncwoE='; connect-src 'self' https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
@@ -48,7 +48,7 @@ summary{cursor:pointer;color:var(--blue)}
 /* uygulama */
 .bar{background:var(--bar);color:#fff}
 .bar .in{max-width:70rem;margin:auto;padding:.8rem 1.25rem;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
-.bar b{font-size:1.1rem;margin-right:auto}
+.bar b{font-size:1.1rem;margin-right:auto;display:flex;align-items:center;gap:.7rem;overflow-wrap:anywhere;min-width:0}
 .bar span{color:#ffffffd9;overflow-wrap:anywhere}
 .bar button{background:none;color:#fff;border-color:#ffffff80}
 .bar button:hover{border-color:#fff}
@@ -84,6 +84,7 @@ legend{font-weight:600;padding:0}
 .pick .dot{width:28px;height:28px;border-radius:50%}
 .flag.tr{width:45px;height:30px;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 100'%3E%3Cpath fill='%23e30a17' d='M0 0h150v100H0z'/%3E%3Ccircle cx='50' cy='50' r='25' fill='%23fff'/%3E%3Ccircle cx='56.25' cy='50' r='20' fill='%23e30a17'/%3E%3Cpath fill='%23fff' d='M69.583 50.000L92.196 42.653L78.220 61.888L78.220 38.112L92.196 57.347Z'/%3E%3C/svg%3E") center/100% 100%}
 .has .flag.tr{width:27px;height:18px}
+.bar .flag.tr{flex:none;width:39px;height:26px;margin:0;box-shadow:0 0 0 1px #ffffffb3}
 .pick .flag.tr{width:33px;height:22px}
 .pick.wide{width:auto;padding:8px 14px}
 input[type=color]{width:5rem;padding:.2rem;cursor:pointer}
@@ -529,7 +530,7 @@ function usersView(){
 function render(){
   if(!S)return;if(!S.full)view='links';applyLook(lookOf(S));
   const nav=(v,t)=>h('button',{type:'button','aria-current':String(view===v),onclick:()=>{view=v;render()}},t);
-  root.replaceChildren(h('header',{class:'bar'},h('div',{class:'in'},h('b',{},lookOf(S).name),h('span',{},S.name+(S.full?'':' (sadece görüntüleme)')),S.full&&nav('links','Linkler'),S.full&&nav('users','Yöneticiler'),S.full&&btn('Görünüm',editLook),btn('Kilitle',()=>lock()))),
+  root.replaceChildren(h('header',{class:'bar'},h('div',{class:'in'},h('b',{},h('i',{class:'flag tr','aria-hidden':'true'}),lookOf(S).name),h('span',{},S.name+(S.full?'':' (sadece görüntüleme)')),S.full&&nav('links','Linkler'),S.full&&nav('users','Yöneticiler'),S.full&&btn('Görünüm',editLook),btn('Kilitle',()=>lock()))),
     h('main',{class:'page'},view==='users'?usersView():linksView()));
 }
 
