@@ -1,0 +1,126 @@
+{
+  "SimulasyonIzin.bat": {
+    "baslik": "Simülasyon yazılımı izinleri",
+    "not": "Simülasyon yazılımlarına her açılışta otomatik güvenlik duvarı ve Defender izni verir."
+  },
+  "DefenderKapat.bat": {
+    "baslik": "Defender ve Akıllı Uygulama Denetimi",
+    "not": "Windows Defender'ı ve Akıllı Uygulama Denetimi'ni kapatır/açar. Kurcalama koruması elle kapatılmalı."
+  },
+  "AkilliDenetimKapat.bat": {
+    "baslik": "Akıllı Uygulama Denetimi kapat",
+    "not": "Smart App Control durumunu gösterir ve isteğe bağlı kapatır (geri alınamaz)."
+  },
+  "DonanimDegerlendirme.bat": {
+    "baslik": "Donanım değerlendirme",
+    "not": "Donanım özeti, 100 üzerinden performans puanı, disk ve batarya sağlığı."
+  },
+  "FormatSonrasiKurulum.bat": {
+    "baslik": "Format sonrası kurulum",
+    "not": "17 programı ve Türkçe dil paketini winget ile otomatik yükler."
+  },
+  "WindowsAracKutusu.bat": {
+    "baslik": "Windows Araç Kutusu",
+    "not": "Tanı, onarım, sürücü yedekleme ve bakım araçlarını tek menüde toplar."
+  },
+  "WindowsBakimMerkezi.bat": {
+    "baslik": "Windows Bakım Merkezi",
+    "not": "SFC, DISM, disk, temizlik ve güncelleme işlemlerini menüden yürütür."
+  },
+  "WindowsBakim.bat": {
+    "baslik": "Windows Bakım Aracı",
+    "not": "Sık kullanılan onarım, tarama, temizlik ve güncelleme komutları."
+  },
+  "WindowsSorunGiderici.bat": {
+    "baslik": "Windows Sorun Giderici",
+    "not": "Dosya Gezgini onarımı, hata olayları, başlangıç ve hizmet durumu raporu."
+  },
+  "OtomatikOnarim.bat": {
+    "baslik": "Otomatik onarım",
+    "not": "Tek tıkla DISM, SFC, bileşen ve temp temizliği, DNS; isteğe bağlı CHKDSK."
+  },
+  "BaslangicSorunGiderme.bat": {
+    "baslik": "Başlangıç / boot sorun giderme",
+    "not": "Önyükleme sorunları için tanı ve onarım menüsü."
+  },
+  "BaslangicDenetleyici.bat": {
+    "baslik": "Şüpheli başlangıç denetleyici",
+    "not": "Başlangıçta çalışan kayıt defteri ve klasör girdilerini tarar, rapor çıkarır."
+  },
+  "ComponentCleanup.bat": {
+    "baslik": "Bileşen deposu temizliği",
+    "not": "WinSxS bileşen deposunu (StartComponentCleanup) temizler."
+  },
+  "SFCScan.bat": {
+    "baslik": "SFC tarama",
+    "not": "sfc /scannow ile sistem dosyası taraması ve onarımı."
+  },
+  "WingetUpgrade.bat": {
+    "baslik": "Winget toplu güncelleme",
+    "not": "Yüklü uygulamaları winget ile toplu günceller."
+  },
+  "SurucuYonetimi.bat": {
+    "baslik": "Sürücü yönetimi",
+    "not": "Sürücüleri yedekler, geri yükler ve format sonrası kurar."
+  },
+  "SurucuYukle.bat": {
+    "baslik": "Format sonrası sürücü yükleme",
+    "not": "Format sonrası sürücüleri bulup yükler (yedekten veya otomatik)."
+  },
+  "DNSSecici.bat": {
+    "baslik": "DNS seçici",
+    "not": "Menüden DNS sağlayıcı seçer, otomatik/elle DNS ayarlar."
+  },
+  "DNSAyarla.bat": {
+    "baslik": "DNS ayarla",
+    "not": "Belirtilen iki DNS adresini tüm etkin ağ kartlarına uygular."
+  },
+  "DNSOtomatik.bat": {
+    "baslik": "DNS otomatik",
+    "not": "DNS ayarını 'otomatik al' durumuna getirir."
+  },
+  "AgAyarlari.bat": {
+    "baslik": "Ağ ayarları (IP ve DNS)",
+    "not": "Kurumsal ağda IP sabitleme ve DNS seçimini tek menüde yapar. İç ağ bilgisi içerir."
+  },
+  "IPSabitle.bat": {
+    "baslik": "IP sabitleme",
+    "not": "Bilgisayarın kullandığı IP'yi kurum ağında sabitler. İç ağ bilgisi içerir."
+  },
+  "PaylasimSunucusu.bat": {
+    "baslik": "Paylaşım sunucusu",
+    "not": "Bulunduğu klasörü ağda HTTP ile paylaşır; Python yoksa kurar."
+  },
+  "TVKullanici.bat": {
+    "baslik": "TV paylaşım kullanıcısı",
+    "not": "Yalnızca ağdan erişen sınırlı bir kullanıcı oluşturur. Şifre dosyada boş; kullanmadan önce girin."
+  },
+  "WiFiProfilleri.bat": {
+    "baslik": "Wi-Fi profilleri yedekle/geri yükle",
+    "not": "Kayıtlı Wi-Fi profillerini yedekler ve seçmeli geri yükler."
+  },
+  "WiFiSifreleri.bat": {
+    "baslik": "Kayıtlı Wi-Fi şifreleri",
+    "not": "Bu bilgisayarda kayıtlı Wi-Fi ağlarını şifreleriyle listeler."
+  },
+  "LisansMenu.bat": {
+    "baslik": "Windows ve Office lisans bilgisi",
+    "not": "Windows ve Office lisans/anahtar bilgisini gösterir."
+  },
+  "LisansBilgisi.bat": {
+    "baslik": "Lisans bilgisi ve aktivasyon",
+    "not": "Lisansı gösterir, yedekler ve ürün anahtarıyla etkinleştirir."
+  },
+  "ExeYap.bat": {
+    "baslik": "BAT'tan EXE oluşturucu",
+    "not": "Seçilen .bat dosyalarını .exe haline getirir."
+  },
+  "UEFI.bat": {
+    "baslik": "UEFI/BIOS'a yeniden başlat",
+    "not": "Bilgisayarı doğrudan UEFI/BIOS ayar ekranına yeniden başlatır."
+  },
+  "YaziciAraclari.bat": {
+    "baslik": "Yazıcı sorun giderme",
+    "not": "Yazdırma kuyruğunu temizler ve yazıcı sorunlarını giderir."
+  }
+}

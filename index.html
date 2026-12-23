@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-s1zJuQBcE7xUoyA7aOSRPt/wNgGRCX/MouJQ0SW4QP8='; style-src 'sha256-Sy7NavDQw6Q+d5RkaN0Sz0Gw4pncsmA3uoD6uVymVlE='; connect-src 'self' https://api.github.com; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P8UD0Un5ZuiIKzWJvkbJMcKuMeun+q+DaPQ/Cfnmv2U='; style-src 'sha256-Sy7NavDQw6Q+d5RkaN0Sz0Gw4pncsmA3uoD6uVymVlE='; connect-src 'self' https://api.github.com; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
@@ -433,6 +433,7 @@ const ICONS={
   pusula:['Pusula','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM16 8l-2.500 5.500L8 16l2.500-5.500z'],
   grafik:['Grafik','M3 3v18h18M8 17v-5M13 17V8M18 17v-7'],
   bilgisayar:['Bilgisayar','M4 5h16v11H4zM2 20h20'],
+  komut:['Komut','M3 5h18v14H3zM7 9.500l3 2.500-3 2.500M12.500 15H17'],
   kisiler:['Kişiler','M9 5a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5.500a3.200 3.200 0 0 1 0 6M18 14.500c2.300.7 3.500 2.700 3.500 5.500'],
   yildiz:['Yıldız','M12 3l2.700 5.800 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8z'],
   kalp:['Kalp','M12 20C6 16 3 12.500 3 9a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 3.500-3 7-9 11z'],
@@ -528,7 +529,7 @@ function editLink(sec,l){
   const sel=h('select',{name:'sec'},S.links.sections.map(x=>h('option',{value:x.id,selected:x.id===sec.id},x.name)));
   modal(l?'Linki düzenle':'Link ekle',[field('Başlık','title',{required:true,maxlength:150,value:l?l.title:''}),field('Adres','url',{required:true,maxlength:2000,inputmode:'url',placeholder:'https://',value:l?l.url:''}),field('Not (isteğe bağlı)','note',{tag:'textarea',maxlength:500,value:l?l.note:''}),h('label',{},'Bölüm',sel),picker(l&&l.icon||'',true)],l?'Kaydet':'Link ekle',async d=>{
     let u=d.get('url').trim();if(!/^[a-z][a-z0-9+.-]*:/i.test(u)||/^[\w.-]+:\d/.test(u))u='https://'+u;
-    const url=safeUrl(u);if(!url)throw err('Geçerli bir web adresi girin (https:// veya http://).');
+    const url=safeUrl(u);if(!url||!/[.:]|^localhost$/.test(new URL(url).hostname))throw err('Geçerli bir web adresi girin (https:// veya http://).');
     const title=d.get('title').trim();if(!title)throw err('Başlık yazın.');
     const it={id:l?l.id:uid(),title,url,note:d.get('note').trim(),icon:picked(d)},to=d.get('sec');
     await commit(w=>{const t=secOf(w,to);
@@ -537,6 +538,30 @@ function editLink(sec,l){
       t.items.push(it)});
     toast(l?'Link kaydedildi':'Link eklendi');
   });
+}
+/* bat klasöründeki dosyaları bulur, eksik olanları “BAT komutları” bölümüne ekler. */
+const BAT='bat', isBat=n=>/\.(bat|cmd)$/i.test(n);
+async function importBat(ev){
+  const b=ev.currentTarget,t=b.textContent;b.disabled=true;b.textContent='Aranıyor…';
+  try{
+    const loc=S.vault.loc,tok=S.admin.token,r=await gh(urlOf(loc,BAT),tok);
+    if(r.status===404)throw err('Depoda “bat” klasörü bulunamadı. Önce klasörü GitHub’a yükleyin.');
+    if(!r.ok)throw err('Klasör okunamadı (kod '+r.status+').');
+    const files=(await r.json()).filter(f=>f.type==='file'&&isBat(f.name)).map(f=>f.name);
+    if(!files.length)throw err('“bat” klasöründe BAT dosyası yok.');
+    let info={};try{const f=await apiFile(loc,tok,BAT+'/liste.json');if(f)info=JSON.parse(f.text)}catch{}
+    const items=files.map(n=>{const i=Object.hasOwn(info,n)&&info[n]||{};return{id:uid(),title:String(i.baslik||n).slice(0,150),url:new URL(BAT+'/'+encodeURIComponent(n),location.href.split(/[?#]/)[0]).href,note:String(i.not||'').slice(0,500),icon:'i:komut'}});
+    let added=0;
+    const missing=w=>{const have=new Set(w.links.sections.flatMap(s=>s.items.map(i=>i.url)));return items.filter(i=>!have.has(i.url))};
+    if(!missing(S).length){toast('Yeni BAT dosyası yok');return}
+    await commit(w=>{
+      const L=w.links,add=missing(w);let s=L.sections.find(x=>x.src==='bat')||L.sections.find(x=>x.name.trim().toLocaleLowerCase('tr')==='bat komutları');
+      if(!s){s={id:uid(),name:'BAT komutları',icon:'i:komut',flag:0,items:[]};const p=L.sections.findIndex(x=>/^program/i.test(x.name.trim()));L.sections.splice(p<0?L.sections.length:p+1,0,s)}
+      s.src='bat';s.items.push(...add);added=add.length;
+    });
+    render();toast(added+' BAT dosyası eklendi');
+  }catch(e){if(e.gone)return lock(e.message);toast(say(e))}
+  finally{b.disabled=false;b.textContent=t}
 }
 function listEl(){
   const q=query.trim().toLocaleLowerCase('tr'),full=S.full,out=[];
@@ -549,7 +574,7 @@ function listEl(){
         full&&h('div',{class:'row'},btn('Link ekle',()=>editLink(s),'text'),btn('Düzenle',()=>editSection(s),'text'),
           btn('Sil',()=>ask('“'+s.name+'” silinsin mi?',s.items.length?'Bölümdeki '+s.items.length+' link de silinir.':'Bölüm boş.','Bölümü sil',async()=>{await commit(w=>{w.links.sections=w.links.sections.filter(x=>x.id!==s.id)});toast('Bölüm silindi')}),'text red'))),
       h('ul',{class:'items'},items.length?items.map(i=>{const ic=iconEl(String(i.icon||''));return h('li',{},
-        h('div',{class:ic&&'has'},ic,h('div',{},safeUrl(i.url)?h('a',{href:safeUrl(i.url),target:'_blank',rel:'noopener noreferrer'},i.title):i.title,h('p',{},i.note||new URL(i.url).hostname))),
+        h('div',{class:ic&&'has'},ic,h('div',{},safeUrl(i.url)?h('a',{href:safeUrl(i.url),download:isBat(i.url)&&i.url.startsWith(location.origin+'/')?decodeURIComponent(i.url.split('/').pop()):null,target:'_blank',rel:'noopener noreferrer'},i.title):i.title,h('p',{},i.note||new URL(i.url).hostname))),
         full&&h('div',{class:'act'},btn('Düzenle',()=>editLink(s,i),'text'),btn('Sil',()=>ask('“'+i.title+'” silinsin mi?','Link listeden kaldırılır.','Linki sil',async()=>{await commit(w=>{for(const x of w.links.sections)x.items=x.items.filter(z=>z.id!==i.id)});toast('Link silindi')}),'text red')))})
         :h('li',{class:'empty'},h('div',{},'Bu bölümde henüz link yok.')))));
   }
@@ -558,7 +583,7 @@ function listEl(){
 }
 function linksView(){
   const box=h('div',{},listEl());
-  return[h('div',{class:'tools'},h('input',{type:'search',placeholder:'Linklerde ara','aria-label':'Linklerde ara',value:query,oninput:e=>{query=e.target.value;box.replaceChildren(...listEl())}}),S.full&&btn('Bölüm ekle',()=>editSection(),'main')),box];
+  return[h('div',{class:'tools'},h('input',{type:'search',placeholder:'Linklerde ara','aria-label':'Linklerde ara',value:query,oninput:e=>{query=e.target.value;box.replaceChildren(...listEl())}}),S.full&&btn('BAT dosyalarını al',importBat),S.full&&btn('Bölüm ekle',()=>editSection(),'main')),box];
 }
 
 /* ---------- yöneticiler ---------- */
