@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y7mIrIzEYNaDKwKu9p0uz76qZxpeurhX5Vn0bEU2RgM='; style-src 'sha256-ZrFlQliGwW2MomGrhbR5eOW44tR4KRWZSEX5AcUMFOg='; connect-src 'self' https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Giriş</title>
+<link rel="icon" href="data:,">
+<style>:root{--fog:#e9eff1;--sheet:#fbfdfd;--ink:#10303f;--soft:#4d6876;--line:#bccbd1;--blue:#17509b;--red:#b92b27;--yel:#f3bd16;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fog);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI Variable Text","Segoe UI",Candara,"Noto Sans",sans-serif;min-height:100vh}
+h1,h2,p{margin:0}
+h1{font-size:1.75rem;line-height:1.2;font-weight:650;letter-spacing:-.015em}
+h2{font-size:1.2rem;line-height:1.3;font-weight:650;overflow-wrap:anywhere}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--sheet);padding:.5rem .9rem;border-radius:4px;min-height:42px}
+button:hover{border-color:var(--ink)}
+button.main{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+button.main:hover{background:#1b4a60}
+button.text{border:0;background:none;padding:.3rem .45rem;color:var(--blue);min-height:36px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+button.text:hover{text-decoration-color:currentColor}
+button.red{color:var(--red)}
+button.main.red{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.55;cursor:progress}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:block;font-weight:600;margin-top:1rem}
+label small,.hint{display:block;font-weight:400;color:var(--soft);font-size:.9rem}
+input,select,textarea{display:block;width:100%;margin-top:.3rem;padding:.55rem .7rem;border:1px solid #7f98a4;border-radius:4px;background:#fff;min-height:44px}
+textarea{min-height:4.5rem;resize:vertical}
+.err{color:var(--red);font-weight:600;margin-top:1rem}
+.err:empty,.ok:empty{display:none}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.end{justify-content:flex-end;margin-top:1.5rem}
+/* giriş */
+.gate{min-height:100vh;display:grid;grid-template-columns:minmax(5rem,26vw) 1fr;background:var(--sheet)}
+.band{background:linear-gradient(var(--blue) 0 33.33%,var(--yel) 33.33% 66.66%,var(--blue) 66.66%)}
+.gate main{padding:clamp(1.5rem,12vh,8rem) clamp(1.25rem,6vw,6rem);max-width:44rem}
+.gate form{max-width:27rem;margin-top:1.25rem}
+.gate form .main{margin-top:1.5rem;width:100%}
+.gate ol{padding-left:1.2rem;margin:1rem 0}
+.gate li{margin:.35rem 0}
+details{margin-top:1rem}
+summary{cursor:pointer;color:var(--blue)}
+/* uygulama */
+.bar{background:var(--ink);color:#fff}
+.bar .in{max-width:70rem;margin:auto;padding:.8rem 1.25rem;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+.bar b{font-size:1.1rem;margin-right:auto}
+.bar span{color:#c9d8de;overflow-wrap:anywhere}
+.bar button{background:none;color:#fff;border-color:#6f8d9b}
+.bar button:hover{border-color:#fff}
+.bar button[aria-current=true]{background:#fff;color:var(--ink)}
+.bar :focus-visible{outline-color:var(--yel)}
+.page{max-width:70rem;margin:auto;padding:1.75rem 1.25rem 5rem}
+.tools{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-bottom:1.5rem}
+.tools input{flex:1 1 15rem;margin:0}
+.tools h1{flex:1 1 15rem}
+.sec{display:grid;grid-template-columns:15rem 1fr;gap:1rem 2rem;padding:1.4rem 0;border-top:2px solid var(--ink)}
+.sec header .row{margin:.4rem 0 0 -.45rem;gap:0}
+.flag{width:42px;height:30px;margin-bottom:.6rem;border:1px solid var(--ink)}
+.f0{background:linear-gradient(90deg,var(--yel) 50%,var(--blue) 50%)}
+.f1{background:linear-gradient(135deg,var(--red) 50%,var(--yel) 50%)}
+.f2{background:linear-gradient(#fff 0 0) center/38% 38% no-repeat var(--blue)}
+.f3{background:linear-gradient(90deg,var(--red) 33.3%,#fff 33.3% 66.6%,var(--blue) 66.6%)}
+.f4{background:conic-gradient(var(--red) 25%,#fff 0 50%,var(--red) 0 75%,#fff 0)}
+.f5{background:linear-gradient(var(--yel) 25%,var(--blue) 25% 75%,var(--yel) 75%)}
+ul.items{list-style:none;margin:0;padding:0}
+.items li{display:flex;gap:.25rem 1rem;align-items:flex-start;padding:.7rem 0;border-bottom:1px solid var(--line)}
+.items li:first-child{padding-top:0}
+.items li>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.items li a,.items strong{font-weight:600;font-size:1.05rem}
+.items li p{color:var(--soft);font-size:.93rem}
+.items .act{display:flex;flex-shrink:0}
+.empty{color:var(--soft);padding:.2rem 0 .7rem}
+.panel{background:var(--sheet);border:1px solid var(--line);padding:1.25rem;margin-top:2rem}
+.panel p{max-width:46rem;margin:.4rem 0 1rem}
+.warn{border-left:5px solid var(--yel);background:#fff8df;padding:.75rem 1rem;margin-top:1rem}
+dialog{border:0;border-top:6px solid var(--yel);padding:1.5rem;width:min(32rem,calc(100vw - 2rem));color:var(--ink);background:var(--sheet);border-radius:0 0 4px 4px}
+dialog::backdrop{background:#10303fb3}
+.pw{font:600 1.05rem/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;background:var(--fog);padding:.7rem;margin-top:.75rem;user-select:all}
+#toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7rem 1.2rem;border-radius:4px;max-width:calc(100vw - 2rem);border:2px solid #fff}
+@media(max-width:720px){
+.gate{grid-template-columns:1fr;grid-template-rows:4.5rem 1fr}
+.band{background:linear-gradient(90deg,var(--blue) 0 33.33%,var(--yel) 33.33% 66.66%,var(--blue) 66.66%)}
+.sec{grid-template-columns:1fr}
+.items li{flex-direction:column}.items .act{margin-left:-.45rem}
+}
+</style>
+</head>
+<body>
+<div id="root"><noscript>Bu sayfa için JavaScript gereklidir.</noscript></div>
+<div id="toast" role="status" hidden></div>
+<script>'use strict';
+(async()=>{
+const $=s=>document.querySelector(s), root=$('#root');
+if(window.top!==window.self){root.textContent='Bu sayfa başka bir sitenin içinde açılamaz.';return}
+if(!window.crypto||!crypto.subtle){root.textContent='Bu sayfa yalnızca https:// adresinden açıldığında çalışır.';return}
+
+/* ---------- yardımcılar ---------- */
+const FILE='vault.json', ITER=1000000, IDLE=10*60*1000, API='https://api.github.com/repos/';
+const te=new TextEncoder(), td=new TextDecoder(), C=crypto.subtle;
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const un64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
+const cat=(a,b)=>{const r=new Uint8Array(a.length+b.length);r.set(a);r.set(b,a.length);return r};
+const uid=()=>b64(rnd(9)).replace(/\W/g,'x');
+const err=m=>Object.assign(new Error(m),{ui:true});
+/* Öğe üretici: kullanıcı metni daima textContent olarak yazılır, HTML olarak yorumlanmaz. */
+function h(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const[k,v]of Object.entries(props||{})){
+    if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else if(v===true)e.setAttribute(k,'');
+    else if(v!==false&&v!=null)k==='value'?e.value=v:e.setAttribute(k,v);
+  }
+  e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e;
+}
+const btn=(t,f,c)=>h('button',{type:'button',class:c||'',onclick:f},t);
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)}
+const safeUrl=s=>{try{const u=new URL(s);return u.protocol==='https:'||u.protocol==='http:'?u.href:null}catch{return null}};
+
+/* ---------- şifreleme ---------- */
+const aes=raw=>C.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+async function seal(key,bytes,ctx){const iv=rnd(12);return{iv:b64(iv),ct:b64(await C.encrypt({name:'AES-GCM',iv,additionalData:te.encode(ctx)},key,bytes))}}
+async function unseal(key,o,ctx){return new Uint8Array(await C.decrypt({name:'AES-GCM',iv:un64(o.iv),additionalData:te.encode(ctx)},key,un64(o.ct)))}
+const RSA={name:'RSA-OAEP',hash:'SHA-256'};
+async function derive(user,pass,kdf){
+  if(!(kdf.it>=ITER))throw err('Kasa dosyası geçersiz.');
+  const base=await C.importKey('raw',te.encode(pass.normalize('NFC')),'PBKDF2',false,['deriveBits']);
+  const bits=await C.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:kdf.it,salt:cat(un64(kdf.salt),te.encode(user))},base,256);
+  const hk=await C.importKey('raw',bits,'HKDF',false,['deriveBits','deriveKey']);
+  const p=i=>({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:te.encode(i)});
+  return{id:b64(await C.deriveBits(p('kimlik'),hk,128)),key:await C.deriveKey(p('anahtar'),hk,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
+}
+/* Her yöneticinin kendi anahtar çifti vardır; özel anahtar yalnızca onun şifresiyle açılır. */
+async function makeUser(name,pass,role,kdf){
+  const d=await derive(name,pass,kdf);
+  const kp=await C.generateKey({...RSA,modulusLength:3072,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']);
+  const pk8=await C.exportKey('pkcs8',kp.privateKey);
+  return{
+    rec:{id:d.id,p:await seal(d.key,pk8,'ozel|'+d.id),b:''},
+    info:{id:d.id,name,role,pub:b64(await C.exportKey('spki',kp.publicKey)),at:new Date().toISOString().slice(0,10)},
+    priv:await C.importKey('pkcs8',pk8,RSA,false,['decrypt'])
+  };
+}
+/* Görüntüleyicinin kutusunda yalnızca okuma anahtarı bulunur; GitHub anahtarını açan ikinci anahtar yoktur. */
+async function box(info,dk,ak){
+  const pub=await C.importKey('spki',un64(info.pub),RSA,false,['encrypt']);
+  return b64(await C.encrypt({name:'RSA-OAEP'},pub,info.role==='full'?cat(dk,ak):dk));
+}
+
+/* ---------- GitHub ---------- */
+const LS='kasa-konum:'+location.pathname;
+function candidates(){
+  const m=location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);if(!m)return[];
+  const seg=location.pathname.split('/').slice(1,-1).map(decodeURIComponent),o=m[1],out=[];
+  if(seg.length)out.push({o,r:seg[0],d:seg.slice(1).join('/')});
+  out.push({o,r:m[0].toLowerCase(),d:seg.join('/')});return out;
+}
+const pageFile=()=>{const f=decodeURIComponent(location.pathname.split('/').pop());return /\.html?$/i.test(f)?f:'index.html'};
+const enc=p=>p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+const urlOf=(l,f)=>API+encodeURIComponent(l.o)+'/'+encodeURIComponent(l.r)+'/contents/'+enc(l.d+'/'+f);
+async function gh(url,token,opt={}){
+  const headers={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  if(token)headers.Authorization='Bearer '+token;
+  try{return await fetch(url,{...opt,headers,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})}
+  catch{throw err('GitHub’a ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.')}
+}
+const parseVault=t=>{const v=JSON.parse(t);if(v.v!==1||!Array.isArray(v.u))throw err('Kasa dosyası okunamadı.');return v};
+async function apiRead(loc,token){
+  const r=await gh(urlOf(loc,FILE),token);
+  if(r.status===404)return null;
+  if(r.status===401)throw err('GitHub anahtarı geçersiz ya da süresi dolmuş. “Yöneticiler” sayfasından yenileyin.');
+  if(!r.ok)throw err('GitHub isteği reddetti (kod '+r.status+'). Biraz sonra yeniden deneyin.');
+  const j=await r.json();return{vault:parseVault(td.decode(un64(j.content))),sha:j.sha};
+}
+async function put(loc,token,vault,sha){
+  const body={message:'Kasa güncellendi',content:b64(te.encode(JSON.stringify(vault)))};if(sha)body.sha=sha;
+  const r=await gh(urlOf(loc,FILE),token,{method:'PUT',body:JSON.stringify(body)});
+  if(r.status===409||r.status===422)return null;
+  if(r.status===401)throw err('GitHub anahtarı geçersiz ya da süresi dolmuş. “Yöneticiler” sayfasından yenileyin.');
+  if(r.status===403||r.status===404)throw err('GitHub anahtarının bu depoya yazma izni yok. Depo seçimini ve “Contents: Read and write” iznini kontrol edin.');
+  if(!r.ok)throw err('Kaydedilemedi (kod '+r.status+').');
+  return(await r.json()).content.sha;
+}
+/* Kasayı hem sayfanın yanından hem API’den okur, daha yeni olanı kullanır. */
+async function load(){
+  let best=null,missing=true,saved=null;
+  try{saved=JSON.parse(localStorage.getItem(LS))}catch{}
+  try{
+    const r=await fetch('./'+FILE+'?t='+Date.now(),{cache:'no-store',credentials:'omit'});
+    if(r.ok)best={vault:parseVault(await r.text()),sha:null};else if(r.status!==404)missing=false;
+  }catch{missing=false}
+  const locs=best?[best.vault.loc]:[saved,...candidates()].filter(Boolean);
+  for(const l of locs){
+    try{const a=await apiRead(l);if(a){if(!best||a.vault.rev>=best.vault.rev)best=a;break}}catch{if(!best)missing=false}
+  }
+  return{best,missing,saved};
+}
+
+/* ---------- oturum: yalnızca bellekte tutulur ---------- */
+let S=null, view='links', query='', last=Date.now();
+function lock(msg){S=null;query='';view='links';document.querySelectorAll('dialog').forEach(d=>d.remove());root.replaceChildren();start(msg)}
+async function openWith(s,file){
+  const v=file.vault, rec=v.u.find(u=>u.id===s.id);
+  if(!rec)throw Object.assign(err('Bu hesabın erişimi kaldırılmış veya şifresi yenilenmiş.'),{gone:true});
+  const keys=new Uint8Array(await C.decrypt({name:'RSA-OAEP'},s.priv,un64(rec.b)));
+  const dk=keys.slice(0,32), ak=keys.length===64?keys.slice(32):null;
+  const links=JSON.parse(td.decode(await unseal(await aes(dk),v.l,'linkler')));
+  const admin=ak?JSON.parse(td.decode(await unseal(await aes(ak),v.a,'yonetim'))):null;
+  return{...s,vault:v,sha:file.sha,dk,ak,links,admin,full:!!ak};
+}
+async function buildVault(w,rotate){
+  if(rotate){w.dk=rnd(32);w.ak=rnd(32)}
+  for(const i of w.admin.users){const r=w.vault.u.find(u=>u.id===i.id);if(rotate||!r.b)r.b=await box(i,w.dk,w.ak)}
+  w.vault={...w.vault,rev:w.vault.rev+1,
+    l:await seal(await aes(w.dk),te.encode(JSON.stringify(w.links)),'linkler'),
+    a:await seal(await aes(w.ak),te.encode(JSON.stringify(w.admin)),'yonetim')};
+}
+/* Her kayıtta önce en güncel sürüm alınır; böylece iki yönetici birbirinin değişikliğini ezmez. */
+async function commit(change,{rotate=false,token}={}){
+  for(let n=0;n<4;n++){
+    const t=token||S.admin.token;
+    let f=await apiRead(S.vault.loc,t);
+    if(!f||f.vault.rev<S.vault.rev){if(!S.sha)throw err('GitHub güncel kaydı henüz vermiyor. Bir dakika sonra yeniden deneyin.');f={vault:S.vault,sha:S.sha}}
+    const w=await openWith({id:S.id,priv:S.priv,name:S.name},structuredClone(f));
+    if(!w.full)throw err('Bu işlem için tam yetki gerekiyor.');
+    await change(w);await buildVault(w,rotate);
+    const sha=await put(w.vault.loc,token||w.admin.token,w.vault,f.sha);
+    if(sha){w.sha=sha;S=w;return}
+    await new Promise(r=>setTimeout(r,400*(n+1)));
+  }
+  throw err('Aynı anda başka bir kayıt yapılıyor. Yeniden deneyin.');
+}
+const say=e=>{if(!e.ui)console.error(e);return e.ui?e.message:'Beklenmeyen bir hata oluştu. Sayfayı yenileyip yeniden deneyin.'};
+
+/* ---------- şifre kuralları ---------- */
+const nameOk=n=>/^[a-z0-9._-]{3,32}$/.test(n);
+function checkPass(p,name){
+  if(p.length<12)throw err('Şifre en az 12 karakter olmalı.');
+  if(new Set(p).size<8)throw err('Şifre çok tekrarlı. En az 8 farklı karakter kullanın.');
+  if(p.toLowerCase().includes(name))throw err('Şifre kullanıcı adını içermemeli.');
+}
+function genPass(){const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';while(s.length<20){const x=rnd(1)[0];if(x<a.length*4)s+=a[x%a.length]}return s.match(/.{5}/g).join('-')}
+
+/* ---------- giriş ve kurulum ekranları ---------- */
+const gate=(...k)=>root.replaceChildren(h('div',{class:'gate'},h('div',{class:'band','aria-hidden':'true'}),h('main',{},...k)));
+function onForm(form,work){
+  const e=h('p',{class:'err',role:'alert'});form.append(e);
+  form.addEventListener('submit',async ev=>{
+    ev.preventDefault();const b=form.querySelector('[type=submit]'),t=b.textContent;
+    e.textContent='';b.disabled=true;b.textContent=form.dataset.busy||'Kaydediliyor…';
+    try{await work(new FormData(form))}
+    catch(x){if(x.gone){lock(x.message);return}e.textContent=say(x)}
+    b.disabled=false;b.textContent=t;
+  });return form;
+}
+const field=(label,name,p={},hint)=>h('label',{},label,hint&&h('small',{},hint),h(p.tag||'input',{name,autocomplete:'off',...p,tag:null}));
+
+async function start(msg){
+  gate(h('p',{},'Yükleniyor…'));
+  const r=await load();if(S)return;
+  if(r.best)return login(r.best,msg);
+  if(r.missing&&!r.saved)return setup();
+  if(r.missing)return gate(h('h1',{},'Kasa henüz yayımlanmadı'),h('p',{},'Kurulumdan sonra GitHub’ın dosyayı yayımlaması bir iki dakika sürebilir.'),h('div',{class:'row end'},btn('İlk kurulumu aç',setup,'text'),btn('Yeniden dene',()=>start(),'main')));
+  gate(h('h1',{},'Kasa yüklenemedi'),h('p',{},location.protocol==='file:'?'Bu dosya bilgisayardan değil, GitHub Pages adresinden açıldığında çalışır.':'İnternet bağlantınızı kontrol edip yeniden deneyin.'),h('div',{class:'row end'},btn('Yeniden dene',()=>start(),'main')));
+}
+function login(file,msg){
+  const f=h('form',{'data-busy':'Açılıyor…'},field('Kullanıcı adı','user',{required:true,autocomplete:'username',autocapitalize:'none',spellcheck:'false'}),field('Şifre','pass',{type:'password',required:true,autocomplete:'current-password'}),h('button',{type:'submit',class:'main'},'Giriş yap'));
+  gate(h('h1',{},'Giriş'),h('p',{},'Bu sayfanın içeriği şifrelidir.'),msg&&h('p',{class:'warn',role:'status'},msg),
+    onForm(f,async d=>{
+      const user=d.get('user').trim().toLowerCase();let s;
+      const dv=await derive(user,d.get('pass'),file.vault.kdf);
+      const rec=file.vault.u.find(u=>u.id===dv.id);
+      if(!rec)throw err('Kullanıcı adı veya şifre hatalı.');
+      try{s={id:dv.id,name:user,priv:await C.importKey('pkcs8',await unseal(dv.key,rec.p,'ozel|'+dv.id),RSA,false,['decrypt'])}}
+      catch{throw err('Kullanıcı adı veya şifre hatalı.')}
+      S=await openWith(s,file);last=Date.now();render();
+    }));
+  f.elements.user.focus();
+}
+function setup(){
+  const c=candidates(), manual=!c.length;
+  const det=h('details',{open:manual},h('summary',{},'Depoyu elle belirt'),
+    field('Depo sahibi','o',{},'GitHub kullanıcı adınız'),field('Depo adı','r'),field('Klasör','d',{},'Sayfa ana dizindeyse boş bırakın'));
+  const f=h('form',{'data-busy':'Kasa oluşturuluyor…'},
+    field('GitHub anahtarı','token',{type:'password',required:true},'github_pat_ ile başlar. Şifrelenerek saklanır.'),det,
+    field('Yönetici kullanıcı adı','user',{required:true,autocomplete:'username',autocapitalize:'none',spellcheck:'false'},'Küçük harf, rakam, nokta, tire. Türkçe karakter kullanmayın.'),
+    field('Yönetici şifresi','p1',{type:'password',required:true,autocomplete:'new-password'},'En az 12 karakter. Unutulursa geri getirilemez.'),
+    field('Şifre (yeniden)','p2',{type:'password',required:true,autocomplete:'new-password'}),
+    h('button',{type:'submit',class:'main'},'Kasayı oluştur'));
+  gate(h('h1',{},'İlk kurulum'),
+    h('ol',{},h('li',{},'GitHub’da ',h('a',{href:'https://github.com/settings/personal-access-tokens/new',target:'_blank',rel:'noopener noreferrer'},'yeni bir erişim anahtarı'),' açın.'),
+      h('li',{},'“Only select repositories” altında yalnızca bu sayfanın deposunu seçin.'),
+      h('li',{},'“Permissions” bölümünde “Contents” iznini “Read and write” yapın.'),
+      h('li',{},'Oluşan anahtarı aşağıya yapıştırın.')),
+    onForm(f,async d=>{
+      const token=d.get('token').trim(),user=d.get('user').trim().toLowerCase(),p=d.get('p1');
+      checkToken(token);
+      if(!nameOk(user))throw err('Kullanıcı adı 3–32 karakter olmalı; küçük harf (a–z), rakam, nokta, tire içerebilir.');
+      if(p!==d.get('p2'))throw err('Şifreler aynı değil.');checkPass(p,user);
+      const o=d.get('o').trim(),r=d.get('r').trim(),dir=d.get('d').trim().replace(/^\/+|\/+$/g,'');
+      const tries=o&&r?[{o,r,d:dir}]:c;let loc=null;
+      for(const l of tries){const q=await gh(urlOf(l,pageFile()),token);if(q.status===401)throw err('GitHub anahtarı geçersiz.');if(q.ok){loc=l;break}}
+      if(!loc){det.open=true;throw err('Bu sayfanın deposu bulunamadı. Depo bilgilerini elle girin ve anahtarın bu depoyu kapsadığını kontrol edin.')}
+      if(await apiRead(loc,token))throw err('Bu depoda zaten bir kasa var. Sayfayı yenileyip giriş yapın.');
+      const kdf={salt:b64(rnd(16)),it:ITER},u=await makeUser(user,p,'full',kdf);
+      const w={id:u.info.id,name:user,priv:u.priv,full:true,links:{sections:[]},admin:{token,users:[u.info]},vault:{v:1,rev:0,kdf,loc,u:[u.rec]}};
+      await buildVault(w,true);
+      const sha=await put(loc,token,w.vault);if(!sha)throw err('Bu depoda zaten bir kasa var. Sayfayı yenileyip giriş yapın.');
+      try{localStorage.setItem(LS,JSON.stringify(loc))}catch{}
+      w.sha=sha;S=w;last=Date.now();render();toast('Kasa oluşturuldu');
+    }));
+}
+function checkToken(t){if(!/^github_pat_\w{20,}$/.test(t))throw err('Yalnızca “fine-grained” anahtar kabul edilir (github_pat_ ile başlar). Klasik anahtarlar tüm depolarınıza erişim verir.')}
+
+/* ---------- pencereler ---------- */
+function modal(title,kids,label,work,danger){
+  const d=h('dialog',{'aria-labelledby':'dt'}),close=()=>d.close();
+  const f=onForm(h('form',{},h('h2',{id:'dt'},title),...kids,h('div',{class:'row end'},btn('Vazgeç',close),h('button',{type:'submit',class:'main'+(danger?' red':'')},label))),async x=>{const after=await work(x);close();render();if(after)after()});
+  d.append(f);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
+}
+const ask=(title,text,label,work)=>modal(title,[h('p',{},text)],label,work,true);
+function showPass(name,pass){
+  const d=h('dialog',{'aria-labelledby':'dt'},h('h2',{id:'dt'},'Giriş bilgileri: '+name),h('p',{},'Bu şifre bir daha gösterilmez. Şimdi kopyalayıp güvenli bir yoldan iletin.'),h('p',{class:'pw'},pass),
+    h('div',{class:'row end'},btn('Kopyala',async()=>{try{await navigator.clipboard.writeText(pass);toast('Kopyalandı')}catch{toast('Kopyalanamadı. Şifreyi seçip elle kopyalayın.')}}),btn('Kaydettim, kapat',()=>d.close(),'main')));
+  d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
+}
+
+/* ---------- linkler ---------- */
+const secOf=(w,id)=>{const s=w.links.sections.find(x=>x.id===id);if(!s)throw err('Bu bölüm başka bir yönetici tarafından silinmiş.');return s};
+function editSection(s){
+  modal(s?'Bölümü düzenle':'Bölüm ekle',[field('Bölüm adı','name',{required:true,maxlength:80,value:s?s.name:''})],s?'Kaydet':'Bölüm ekle',async d=>{
+    const name=d.get('name').trim();if(!name)throw err('Bölüm adı yazın.');
+    await commit(w=>{if(s)secOf(w,s.id).name=name;else{const n=w.links.next||0;w.links.next=n+1;w.links.sections.push({id:uid(),name,flag:n%6,items:[]})}});
+    toast(s?'Bölüm kaydedildi':'Bölüm eklendi');
+  });
+}
+function editLink(sec,l){
+  const sel=h('select',{name:'sec'},S.links.sections.map(x=>h('option',{value:x.id,selected:x.id===sec.id},x.name)));
+  modal(l?'Linki düzenle':'Link ekle',[field('Başlık','title',{required:true,maxlength:150,value:l?l.title:''}),field('Adres','url',{required:true,maxlength:2000,inputmode:'url',placeholder:'https://',value:l?l.url:''}),field('Not (isteğe bağlı)','note',{tag:'textarea',maxlength:500,value:l?l.note:''}),h('label',{},'Bölüm',sel)],l?'Kaydet':'Link ekle',async d=>{
+    let u=d.get('url').trim();if(!/^[a-z][a-z0-9+.-]*:/i.test(u)||/^[\w.-]+:\d/.test(u))u='https://'+u;
+    const url=safeUrl(u);if(!url)throw err('Geçerli bir web adresi girin (https:// veya http://).');
+    const title=d.get('title').trim();if(!title)throw err('Başlık yazın.');
+    const it={id:l?l.id:uid(),title,url,note:d.get('note').trim()},to=d.get('sec');
+    await commit(w=>{const t=secOf(w,to);
+      if(l){const from=w.links.sections.find(x=>x.items.some(i=>i.id===l.id));if(!from)throw err('Bu link başka bir yönetici tarafından silinmiş.');
+        const i=from.items.findIndex(z=>z.id===l.id);if(from===t){t.items[i]=it;return}from.items.splice(i,1)}
+      t.items.push(it)});
+    toast(l?'Link kaydedildi':'Link eklendi');
+  });
+}
+function listEl(){
+  const q=query.trim().toLocaleLowerCase('tr'),full=S.full,out=[];
+  for(const s of S.links.sections){
+    const hit=s.name.toLocaleLowerCase('tr').includes(q);
+    const items=s.items.filter(i=>!q||hit||(i.title+' '+i.url+' '+i.note).toLocaleLowerCase('tr').includes(q));
+    if(q&&!hit&&!items.length)continue;
+    out.push(h('section',{class:'sec'},
+      h('header',{},h('div',{class:'flag f'+(s.flag|0)%6,'aria-hidden':'true'}),h('h2',{},s.name),
+        full&&h('div',{class:'row'},btn('Link ekle',()=>editLink(s),'text'),btn('Düzenle',()=>editSection(s),'text'),
+          btn('Sil',()=>ask('“'+s.name+'” silinsin mi?',s.items.length?'Bölümdeki '+s.items.length+' link de silinir.':'Bölüm boş.','Bölümü sil',async()=>{await commit(w=>{w.links.sections=w.links.sections.filter(x=>x.id!==s.id)});toast('Bölüm silindi')}),'text red'))),
+      h('ul',{class:'items'},items.length?items.map(i=>h('li',{},
+        h('div',{},safeUrl(i.url)?h('a',{href:safeUrl(i.url),target:'_blank',rel:'noopener noreferrer'},i.title):i.title,h('p',{},i.note||new URL(i.url).hostname)),
+        full&&h('div',{class:'act'},btn('Düzenle',()=>editLink(s,i),'text'),btn('Sil',()=>ask('“'+i.title+'” silinsin mi?','Link listeden kaldırılır.','Linki sil',async()=>{await commit(w=>{for(const x of w.links.sections)x.items=x.items.filter(z=>z.id!==i.id)});toast('Link silindi')}),'text red'))))
+        :h('li',{class:'empty'},h('div',{},'Bu bölümde henüz link yok.')))));
+  }
+  if(!out.length)out.push(h('p',{class:'empty'},q?'Aramayla eşleşen link yok.':full?'Başlamak için bir bölüm ekleyin; linkler bölümlerin içinde durur.':'Henüz link eklenmemiş.'));
+  return out;
+}
+function linksView(){
+  const box=h('div',{},listEl());
+  return[h('div',{class:'tools'},h('input',{type:'search',placeholder:'Linklerde ara','aria-label':'Linklerde ara',value:query,oninput:e=>{query=e.target.value;box.replaceChildren(...listEl())}}),S.full&&btn('Bölüm ekle',()=>editSection(),'main')),box];
+}
+
+/* ---------- yöneticiler ---------- */
+const ROLE={full:'Tam yetkili',view:'Sadece görüntüleme'};
+const roleField=v=>h('label',{},'Yetki',h('select',{name:'role'},h('option',{value:'view',selected:v==='view'},'Sadece görüntüleme: linkleri görür ve açar'),h('option',{value:'full',selected:v==='full'},'Tam yetkili: ekler, düzenler, siler, yönetici oluşturur')));
+const infoOf=(w,id)=>{const u=w.admin.users.find(x=>x.id===id);if(!u)throw err('Bu yönetici artık listede yok.');return u};
+function addUser(){
+  modal('Yönetici ekle',[field('Kullanıcı adı','name',{required:true,autocapitalize:'none',spellcheck:'false'},'Küçük harf, rakam, nokta, tire. Türkçe karakter kullanmayın.'),roleField('view'),field('Şifre','pass',{value:genPass(),spellcheck:'false'},'Güçlü bir şifre önerildi; en az 12 karakterlik başka bir şifre de yazabilirsiniz.')],'Yönetici ekle',async d=>{
+    const name=d.get('name').trim().toLowerCase(),pass=d.get('pass'),role=d.get('role')==='full'?'full':'view';
+    if(!nameOk(name))throw err('Kullanıcı adı 3–32 karakter olmalı; küçük harf (a–z), rakam, nokta, tire içerebilir.');
+    checkPass(pass,name);const dup=w=>{if(w.admin.users.some(u=>u.name===name))throw err('Bu kullanıcı adı zaten var.')};dup(S);
+    const u=await makeUser(name,pass,role,S.vault.kdf);
+    await commit(w=>{dup(w);w.vault.u.push({...u.rec});w.admin.users.push({...u.info})});
+    return()=>showPass(name,pass);
+  });
+}
+function changeRole(u){
+  modal(u.name+': yetkiyi değiştir',[roleField(u.role)],'Kaydet',async d=>{
+    const role=d.get('role')==='full'?'full':'view';if(role===u.role)return;
+    await commit(w=>{infoOf(w,u.id).role=role;w.vault.u.find(x=>x.id===u.id).b=''},{rotate:role==='view'});
+    if(role==='view')return tokenNotice;toast('Yetki değiştirildi');
+  });
+}
+function newPass(u){
+  const me=u.id===S.id;
+  modal(me?'Şifremi değiştir':u.name+': yeni şifre',me?[field('Yeni şifre','pass',{type:'password',required:true,autocomplete:'new-password'},'En az 12 karakter.'),field('Yeni şifre (yeniden)','p2',{type:'password',required:true,autocomplete:'new-password'})]:[field('Yeni şifre','pass',{value:genPass(),spellcheck:'false'},'Eski şifre artık çalışmaz.')],'Şifreyi değiştir',async d=>{
+    const pass=d.get('pass');if(me&&pass!==d.get('p2'))throw err('Şifreler aynı değil.');checkPass(pass,u.name);
+    const n=await makeUser(u.name,pass,u.role,S.vault.kdf);
+    await commit(w=>{const i=infoOf(w,u.id);w.vault.u=w.vault.u.filter(x=>x.id!==u.id);w.vault.u.push({...n.rec});Object.assign(i,{id:n.info.id,pub:n.info.pub});if(me){w.id=n.info.id;w.priv=n.priv}},{rotate:true});
+    if(me)toast('Şifreniz değiştirildi');else return()=>showPass(u.name,pass);
+  });
+}
+function removeUser(u){
+  ask(u.name+' silinsin mi?','Bu kişi artık giriş yapamaz ve kasa yeni anahtarlarla yeniden şifrelenir. Daha önce gördüğü linkleri biliyor olabilir.','Yöneticiyi sil',async()=>{
+    await commit(w=>{infoOf(w,u.id);w.admin.users=w.admin.users.filter(x=>x.id!==u.id);w.vault.u=w.vault.u.filter(x=>x.id!==u.id)},{rotate:true});
+    if(u.role==='full')return tokenNotice;toast('Yönetici silindi');
+  });
+}
+function tokenNotice(){changeToken('Bu kişi tam yetkiliyken GitHub anahtarına erişebiliyordu. GitHub’da eski anahtarı silin, yenisini oluşturup buraya girin.')}
+function changeToken(why){
+  modal('GitHub anahtarını yenile',[why&&h('p',{class:'warn'},why),h('p',{},h('a',{href:'https://github.com/settings/personal-access-tokens',target:'_blank',rel:'noopener noreferrer'},'GitHub anahtar sayfasını aç')),field('Yeni anahtar','token',{type:'password',required:true},'Yalnızca bu depo, “Contents: Read and write” izni.')],'Anahtarı yenile',async d=>{
+    const token=d.get('token').trim();checkToken(token);await commit(w=>{w.admin.token=token},{token});toast('Anahtar yenilendi');
+  });
+}
+function usersView(){
+  return[h('div',{class:'tools'},h('h1',{},'Yöneticiler'),btn('Yönetici ekle',addUser,'main')),
+    h('ul',{class:'items'},S.admin.users.map(u=>{const me=u.id===S.id;return h('li',{},h('div',{},h('strong',{},u.name+(me?' (siz)':'')),h('p',{},ROLE[u.role]+', eklenme: '+u.at.split('-').reverse().join('.'))),
+      h('div',{class:'act'},!me&&btn('Yetki',()=>changeRole(u),'text'),btn(me?'Şifremi değiştir':'Yeni şifre',()=>newPass(u),'text'),!me&&btn('Sil',()=>removeUser(u),'text red')))})),
+    h('div',{class:'panel'},h('h2',{},'GitHub anahtarı'),h('p',{},'Değişiklikler bu anahtarla kaydedilir. Süresi dolduğunda linkler görünmeye devam eder, ancak kayıt yapılamaz.'),btn('Anahtarı yenile',()=>changeToken()))];
+}
+function render(){
+  if(!S)return;if(!S.full)view='links';
+  const nav=(v,t)=>h('button',{type:'button','aria-current':String(view===v),onclick:()=>{view=v;render()}},t);
+  root.replaceChildren(h('header',{class:'bar'},h('div',{class:'in'},h('b',{},'Link kasası'),h('span',{},S.name+(S.full?'':' (sadece görüntüleme)')),S.full&&nav('links','Linkler'),S.full&&nav('users','Yöneticiler'),btn('Kilitle',()=>lock()))),
+    h('main',{class:'page'},view==='users'?usersView():linksView()));
+}
+
+/* ---------- otomatik kilit ---------- */
+const idle=()=>{if(S&&Date.now()-last>IDLE)lock('10 dakika işlem yapılmadığı için sayfa kilitlendi.')};
+for(const e of['pointerdown','keydown','scroll'])addEventListener(e,()=>{idle();last=Date.now()},{passive:true,capture:true});
+setInterval(idle,10000);document.addEventListener('visibilitychange',idle);
+addEventListener('pagehide',()=>{if(S)lock()});
+start();
+})();
+</script>
+</body>
+</html>
