@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gJXIto5nqerCmZK/rkv4gFqnMaJvb8GB8fCLO/qzDVM='; style-src 'sha256-ld+zIy10FTl9FWxUejrqLpiXNtdtqLMMPrNjjGyH4pE='; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XEh9WMzqvhHOZ09sdqsd6as+viVlOnFRDiSNAxaNyGI='; style-src 'sha256-ld+zIy10FTl9FWxUejrqLpiXNtdtqLMMPrNjjGyH4pE='; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
@@ -195,7 +195,7 @@ async function makeUser(name,pass,role,kdf){
 /* Görüntüleyicinin kutusunda yalnızca okuma anahtarı bulunur; GitHub anahtarını açan ikinci anahtar yoktur. */
 async function box(info,dk,ak){
   const pub=await C.importKey('spki',un64(info.pub),RSA,false,['encrypt']);
-  return b64(await C.encrypt({name:'RSA-OAEP'},pub,info.role==='full'?cat(dk,ak):dk));
+  return b64(await C.encrypt({name:'RSA-OAEP'},pub,info.role==='view'?dk:cat(dk,ak)));
 }
 
 /* ---------- GitHub ---------- */
@@ -258,7 +258,10 @@ async function openWith(s,file){
   const dk=keys.slice(0,32), ak=keys.length===64?keys.slice(32):null;
   const links=JSON.parse(td.decode(await unseal(await aes(dk),v.l,'linkler')));
   const admin=ak?JSON.parse(td.decode(await unseal(await aes(ak),v.a,'yonetim'))):null;
-  return{...s,vault:v,sha:file.sha,dk,ak,links,admin,full:!!ak};
+  const me=admin&&admin.users.find(u=>u.id===s.id);
+  /* Geriye uyumluluk: hiç "sahip" tanımlı değilse (eski kasa), tam yetkililer sahip gibi davranır. */
+  const hasOwner=admin&&admin.users.some(u=>u.role==='owner');
+  return{...s,vault:v,sha:file.sha,dk,ak,links,admin,full:!!ak,owner:!!(me&&(me.role==='owner'||(!hasOwner&&me.role==='full')))};
 }
 async function buildVault(w,rotate){
   if(rotate){w.dk=rnd(32);w.ak=rnd(32)}
@@ -354,8 +357,8 @@ function setup(){
       for(const l of tries){const q=await gh(urlOf(l,pageFile()),token);if(q.status===401)throw err('GitHub anahtarı geçersiz.');if(q.ok){loc=l;break}}
       if(!loc){det.open=true;throw err('Bu sayfanın deposu bulunamadı. Depo bilgilerini elle girin ve anahtarın bu depoyu kapsadığını kontrol edin.')}
       if(await apiRead(loc,token))throw err('Bu depoda zaten bir kasa var. Sayfayı yenileyip giriş yapın.');
-      const kdf={salt:b64(rnd(16)),it:ITER},u=await makeUser(user,p,'full',kdf);
-      const w={id:u.info.id,name:user,priv:u.priv,full:true,links:{sections:[]},admin:{token,users:[u.info]},vault:{v:1,rev:0,kdf,loc,u:[u.rec]}};
+      const kdf={salt:b64(rnd(16)),it:ITER},u=await makeUser(user,p,'owner',kdf);
+      const w={id:u.info.id,name:user,priv:u.priv,full:true,owner:true,links:{sections:[]},admin:{token,users:[u.info]},vault:{v:1,rev:0,kdf,loc,u:[u.rec]}};
       await buildVault(w,true);
       const sha=await put(loc,token,w.vault);if(!sha)throw err('Bu depoda zaten bir kasa var. Sayfayı yenileyip giriş yapın.');
       try{localStorage.setItem(LS,JSON.stringify(loc))}catch{}
@@ -608,28 +611,41 @@ function linksView(){
 }
 
 /* ---------- yöneticiler ---------- */
-const ROLE={full:'Tam yetkili',view:'Sadece görüntüleme'};
-const roleField=v=>h('label',{},'Yetki',h('select',{name:'role'},h('option',{value:'view',selected:v==='view'},'Sadece görüntüleme: linkleri görür ve açar'),h('option',{value:'full',selected:v==='full'},'Tam yetkili: ekler, düzenler, siler, yönetici oluşturur')));
+const ROLE={owner:'Sahip (en üst)',full:'Tam yetkili',view:'Sadece görüntüleme'};
+const ROLES=['view','full','owner'];
+const roleField=v=>h('label',{},'Yetki',h('select',{name:'role'},
+  h('option',{value:'view',selected:v==='view'},'Sadece görüntüleme: linkleri görür ve açar'),
+  h('option',{value:'full',selected:v==='full'},'Tam yetkili: link ve bölüm ekler, düzenler, siler'),
+  h('option',{value:'owner',selected:v==='owner'},'Sahip (en üst): her şeyi yönetir; yönetici ekler/çıkarır, ayarları değiştirir')));
 const infoOf=(w,id)=>{const u=w.admin.users.find(x=>x.id===id);if(!u)throw err('Bu yönetici artık listede yok.');return u};
+/* İşlemi yapanın o anki kasada etkin sahip olup olmadığı (eski kasa geriye uyumluluğu dahil). */
+const effOwner=w=>{const self=w.admin.users.find(x=>x.id===S.id);return!!(self&&(self.role==='owner'||(!w.admin.users.some(x=>x.role==='owner')&&self.role==='full')))};
+/* İlk gerçek sahip atandığında, işlemi yapan eski kasa sahibi de sahip olur ki yetkisi düşmesin. */
+const promoteSelf=w=>{const self=w.admin.users.find(x=>x.id===S.id);if(self&&self.role==='full')self.role='owner'};
+/* Yönetici ekleme/çıkarma/yetki yalnızca sahibe açıktır; sahip hesaplarına
+   (kendi dışında) başka kimse dokunamaz. */
 function addUser(){
+  if(!S.owner)throw err('Yalnızca sahip yönetici ekleyebilir.');
   modal('Yönetici ekle',[field('Kullanıcı adı','name',{required:true,autocapitalize:'none',spellcheck:'false'},'Küçük harf, rakam, nokta, tire. Türkçe karakter kullanmayın.'),roleField('view'),field('Şifre','pass',{value:genPass(),spellcheck:'false'},'Güçlü bir şifre önerildi; en az 12 karakterlik başka bir şifre de yazabilirsiniz.')],'Yönetici ekle',async d=>{
-    const name=d.get('name').trim().toLowerCase(),pass=d.get('pass'),role=d.get('role')==='full'?'full':'view';
+    const name=d.get('name').trim().toLowerCase(),pass=d.get('pass'),role=ROLES.includes(d.get('role'))?d.get('role'):'view';
     if(!nameOk(name))throw err('Kullanıcı adı 3–32 karakter olmalı; küçük harf (a–z), rakam, nokta, tire içerebilir.');
     checkPass(pass,name);const dup=w=>{if(w.admin.users.some(u=>u.name===name))throw err('Bu kullanıcı adı zaten var.')};dup(S);
     const u=await makeUser(name,pass,role,S.vault.kdf);
-    await commit(w=>{dup(w);w.vault.u.push({...u.rec});w.admin.users.push({...u.info})});
+    await commit(w=>{if(!effOwner(w))throw err('Yalnızca sahip yönetici ekleyebilir.');dup(w);if(role==='owner')promoteSelf(w);w.vault.u.push({...u.rec});w.admin.users.push({...u.info})});
     return()=>showPass(name,pass);
   });
 }
 function changeRole(u){
+  if(!S.owner||u.role==='owner')throw err('Sahip hesabının yetkisi değiştirilemez.');
   modal(u.name+': yetkiyi değiştir',[roleField(u.role)],'Kaydet',async d=>{
-    const role=d.get('role')==='full'?'full':'view';if(role===u.role)return;
-    await commit(w=>{infoOf(w,u.id).role=role;w.vault.u.find(x=>x.id===u.id).b=''},{rotate:role==='view'});
+    const role=ROLES.includes(d.get('role'))?d.get('role'):'view';if(role===u.role)return;
+    await commit(w=>{if(!effOwner(w))throw err('Yalnızca sahip yetki değiştirebilir.');if(infoOf(w,u.id).role==='owner')throw err('Sahip hesabının yetkisi değiştirilemez.');if(role==='owner')promoteSelf(w);infoOf(w,u.id).role=role;w.vault.u.find(x=>x.id===u.id).b=''},{rotate:role==='view'});
     if(role==='view')return tokenNotice;toast('Yetki değiştirildi');
   });
 }
 function newPass(u){
   const me=u.id===S.id;
+  if(!me&&(!S.owner||u.role==='owner'))throw err('Bu hesabın şifresini değiştiremezsiniz.');
   modal(me?'Şifremi değiştir':u.name+': yeni şifre',me?[field('Yeni şifre','pass',{type:'password',required:true,autocomplete:'new-password'},'En az 12 karakter.'),field('Yeni şifre (yeniden)','p2',{type:'password',required:true,autocomplete:'new-password'})]:[field('Yeni şifre','pass',{value:genPass(),spellcheck:'false'},'Eski şifre artık çalışmaz.')],'Şifreyi değiştir',async d=>{
     const pass=d.get('pass');if(me&&pass!==d.get('p2'))throw err('Şifreler aynı değil.');checkPass(pass,u.name);
     const n=await makeUser(u.name,pass,u.role,S.vault.kdf);
@@ -638,9 +654,10 @@ function newPass(u){
   });
 }
 function removeUser(u){
+  if(!S.owner||u.role==='owner')throw err('Sahip hesabı silinemez.');
   ask(u.name+' silinsin mi?','Bu kişi artık giriş yapamaz ve kasa yeni anahtarlarla yeniden şifrelenir. Daha önce gördüğü linkleri biliyor olabilir.','Yöneticiyi sil',async()=>{
-    await commit(w=>{infoOf(w,u.id);w.admin.users=w.admin.users.filter(x=>x.id!==u.id);w.vault.u=w.vault.u.filter(x=>x.id!==u.id)},{rotate:true});
-    if(u.role==='full')return tokenNotice;toast('Yönetici silindi');
+    await commit(w=>{if(!effOwner(w))throw err('Yalnızca sahip yönetici silebilir.');if(infoOf(w,u.id).role==='owner')throw err('Sahip hesabı silinemez.');w.admin.users=w.admin.users.filter(x=>x.id!==u.id);w.vault.u=w.vault.u.filter(x=>x.id!==u.id)},{rotate:true});
+    if(u.role!=='view')return tokenNotice;toast('Yönetici silindi');
   });
 }
 function tokenNotice(){changeToken('Bu kişi tam yetkiliyken GitHub anahtarına erişebiliyordu. GitHub’da eski anahtarı silin, yenisini oluşturup buraya girin.')}
@@ -731,17 +748,22 @@ function logPanel(){
     box);
 }
 function usersView(){
-  return[h('div',{class:'tools'},h('h1',{},'Yöneticiler'),btn('Yönetici ekle',addUser,'main')),
-    h('ul',{class:'items'},S.admin.users.map(u=>{const me=u.id===S.id;return h('li',{},h('div',{},h('strong',{},u.name+(me?' (siz)':'')),h('p',{},ROLE[u.role]+', eklenme: '+u.at.split('-').reverse().join('.'))),
-      h('div',{class:'act'},!me&&btn('Yetki',()=>changeRole(u),'text'),btn(me?'Şifremi değiştir':'Yeni şifre',()=>newPass(u),'text'),!me&&btn('Sil',()=>removeUser(u),'text red')))})),
+  return[h('div',{class:'tools'},h('h1',{},'Yöneticiler'),S.owner&&btn('Yönetici ekle',addUser,'main')),
+    h('ul',{class:'items'},S.admin.users.map(u=>{const me=u.id===S.id,canEdit=S.owner&&!me&&u.role!=='owner';return h('li',{},h('div',{},h('strong',{},u.name+(me?' (siz)':'')),h('p',{},ROLE[u.role]+', eklenme: '+u.at.split('-').reverse().join('.'))),
+      h('div',{class:'act'},canEdit&&btn('Yetki',()=>changeRole(u),'text'),(me||canEdit)&&btn(me?'Şifremi değiştir':'Yeni şifre',()=>newPass(u),'text'),canEdit&&btn('Sil',()=>removeUser(u),'text red')))})),
     logPanel(),
     h('div',{class:'panel'},h('h2',{},'GitHub anahtarı'),h('p',{},'Değişiklikler bu anahtarla kaydedilir. Süresi dolduğunda linkler görünmeye devam eder, ancak kayıt yapılamaz.'),btn('Anahtarı yenile',()=>changeToken()))];
 }
 function render(){
-  if(!S)return;if(!S.full)view='links';applyLook(lookOf(S));
+  if(!S)return;if(!S.owner)view='links';applyLook(lookOf(S));
   const nav=(v,t)=>h('button',{type:'button','aria-current':String(view===v),onclick:()=>{view=v;render()}},t);
-  root.replaceChildren(h('header',{class:'bar'},h('div',{class:'in'},h('b',{},h('i',{class:'flag tr','aria-hidden':'true'}),lookOf(S).name),h('span',{},S.name+(S.full?'':' (sadece görüntüleme)')),S.full&&nav('links','Linkler'),S.full&&nav('users','Yöneticiler'),S.full&&btn('Görünüm',editLook),btn('Kilitle',()=>lock()))),
-    h('main',{class:'page'},view==='users'?usersView():linksView()));
+  const roleTag=S.owner?' (sahip)':S.full?'':' (sadece görüntüleme)';
+  const selfInfo=()=>S.admin&&S.admin.users.find(u=>u.id===S.id);
+  root.replaceChildren(h('header',{class:'bar'},h('div',{class:'in'},h('b',{},h('i',{class:'flag tr','aria-hidden':'true'}),lookOf(S).name),h('span',{},S.name+roleTag),
+    S.owner&&nav('links','Linkler'),S.owner&&nav('users','Yöneticiler'),S.owner&&btn('Görünüm',editLook),
+    !S.owner&&S.full&&selfInfo()&&btn('Şifremi değiştir',()=>newPass(selfInfo())),
+    btn('Kilitle',()=>lock()))),
+    h('main',{class:'page'},view==='users'&&S.owner?usersView():linksView()));
 }
 
 /* ---------- otomatik kilit ---------- */
