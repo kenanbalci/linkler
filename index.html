@@ -2,12 +2,12 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R6JeWK58kbW/fJpBJ0cpAGcCg8zpvDb6+F5KTm8JpEM='; style-src 'sha256-ld+zIy10FTl9FWxUejrqLpiXNtdtqLMMPrNjjGyH4pE='; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gJXIto5nqerCmZK/rkv4gFqnMaJvb8GB8fCLO/qzDVM='; style-src 'sha256-ld+zIy10FTl9FWxUejrqLpiXNtdtqLMMPrNjjGyH4pE='; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<title>Giriş</title>
-<link rel="icon" href="data:,">
+<title>PROGRAMLAR</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27%23e30a17%27/%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2750%27%20r%3D%2726%27%20fill%3D%27%23fff%27/%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%2750%27%20r%3D%2721%27%20fill%3D%27%23e30a17%27/%3E%3Cpath%20d%3D%27M52.00%2050.00L77.33%2041.77L61.67%2063.31L61.67%2036.69L77.33%2058.23Z%27%20fill%3D%27%23fff%27/%3E%3C/svg%3E">
 <style>:root{--fog:#e9eff1;--sheet:#fbfdfd;--ink:#10303f;--soft:#4d6876;--line:#bccbd1;--blue:#17509b;--red:#b92b27;--yel:#f3bd16;--bar:#10303f;--field:#fff;--edge:#7f98a4;--note:#fff8df;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -373,7 +373,7 @@ const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(
 /* Seçilen renk ne olursa olsun yazılar okunur kalana kadar tonu ayarlar. */
 const until=(col,bg,min,to)=>{for(let i=0;i<40&&ratio(col,bg)<min;i++)col=mix(col,to,.92);return col};
 const imageOf=(w,bg)=>w&&typeof bg==='string'&&(w.links.images||[]).find(x=>'img:'+x.id===bg);
-const lookOf=w=>{const l=w&&w.links.look||{};return{name:typeof l.name==='string'&&l.name.trim()||'Link kasası',color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color:COLORS[0][2],dark:!!l.dark,bg:l.bg==='tr'||imageOf(w,l.bg)?l.bg:''}};
+const lookOf=w=>{const l=w&&w.links.look||{};return{name:typeof l.name==='string'&&l.name.trim()||'PROGRAMLAR',color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color:COLORS[0][2],dark:!!l.dark,bg:l.bg==='tr'||imageOf(w,l.bg)?l.bg:''}};
 const VARS=['fog','sheet','ink','soft','line','blue','red','bar','field','edge','note'];
 /* Resimler depoda ayrı ve şifreli dosyalardır; her birinin anahtarı şifreli kasanın içindedir. */
 const pics=new Map(), bgd=h('div',{id:'bgd',hidden:true,'aria-hidden':'true'});document.body.prepend(bgd);
@@ -712,11 +712,11 @@ function logPanel(){
       const by=new Map();
       for(const r of recs){const m=by.get(r.u)||{n:0,last:'',full:r.full};m.n++;if(r.t>m.last)m.last=r.t;by.set(r.u,m)}
       const sum=[...by.entries()].sort((a,b)=>b[1].n-a[1].n);
-      box.replaceChildren(
+      box.replaceChildren(...[
         sum.length?h('ul',{class:'items'},sum.map(([u,m])=>h('li',{},h('div',{},h('strong',{},u),h('p',{},m.n+' giriş · son: '+fmtDT(m.last)))))):h('p',{class:'empty'},'Henüz giriş kaydı yok.'),
         recs.length>0&&h('details',{},h('summary',{},'Son girişler ('+Math.min(recs.length,100)+')'),
           h('ul',{class:'items'},recs.slice(0,100).map(r=>h('li',{},h('div',{},h('strong',{},r.u),h('p',{},fmtDT(r.t)+(r.full?'':' · görüntüleme')))))))
-      );
+      ].filter(Boolean));
     }catch(e){box.replaceChildren(h('p',{class:'err'},say(e)))}
   };
   load();
