@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uE0txP+3RcSYyf5QAsTiVwD2ojayKNSff17o3ORQR9o='; style-src 'sha256-xw8TGkPHYPDPB5NU7vNrnNJDlmv0wzONZLT5DiHGAuI='; connect-src 'self' https://api.github.com; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R6JeWK58kbW/fJpBJ0cpAGcCg8zpvDb6+F5KTm8JpEM='; style-src 'sha256-ld+zIy10FTl9FWxUejrqLpiXNtdtqLMMPrNjjGyH4pE='; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
@@ -117,6 +117,9 @@ ul.items{list-style:none;margin:0;padding:0}
 .panel{background:var(--sheet);border:1px solid var(--line);padding:1.25rem;margin-top:2rem}
 .panel p{max-width:46rem;margin:.4rem 0 1rem}
 .warn{border-left:5px solid var(--yel);background:var(--note);padding:.75rem 1rem;margin-top:1rem}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem}
+.phead h2{margin-top:.2rem}
+.panel .cnt{align-self:center}
 dialog{border:0;border-top:6px solid var(--bar);padding:1.5rem;width:min(32rem,calc(100vw - 2rem));color:var(--ink);background:var(--sheet);border-radius:0 0 4px 4px}
 dialog::backdrop{background:#10303fb3}
 .pw{font:600 1.05rem/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;background:var(--fog);padding:.7rem;margin-top:.75rem;user-select:all}
@@ -322,7 +325,7 @@ function login(file,msg){
       if(!rec)throw err('Kullanıcı adı veya şifre hatalı.');
       try{s={id:dv.id,name:user,priv:await C.importKey('pkcs8',await unseal(dv.key,rec.p,'ozel|'+dv.id),RSA,false,['decrypt'])}}
       catch{throw err('Kullanıcı adı veya şifre hatalı.')}
-      S=await openWith(s,file);last=Date.now();render();
+      S=await openWith(s,file);last=Date.now();render();logVisit(S);
     }));
   f.elements.user.focus();
 }
@@ -646,10 +649,92 @@ function changeToken(why){
     const token=d.get('token').trim();checkToken(token);await commit(w=>{w.admin.token=token},{token});toast('Anahtar yenilendi');
   });
 }
+
+/* ---------- giriş kayıtları ---------- */
+/* Her giriş, "kullanıcı + zaman" kaydını log açık anahtarıyla şifreleyip servise yollar.
+   Servis yalnızca şifreli metni saklar; kimin girdiğini okuyamaz. Yalnızca tam yetkili
+   yöneticiler, kasadaki özel anahtarla (ak ile şifreli) kayıtları çözebilir. */
+async function logVisit(s){
+  const lg=s&&s.links&&s.links.log;
+  if(!lg||!lg.url||!lg.pub||!lg.key)return;
+  try{
+    const pub=await C.importKey('spki',un64(lg.pub),RSA,false,['encrypt']);
+    const rec=te.encode(JSON.stringify({u:s.name,t:new Date().toISOString(),full:s.full}));
+    const e=b64(await C.encrypt({name:'RSA-OAEP'},pub,rec));
+    await fetch(lg.url,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify({k:lg.key,e})});
+  }catch{/* kayıt başarısız olsa bile giriş sürer */}
+}
+async function logFetch(s){
+  const lg=s.links.log,u=new URL(lg.url);u.searchParams.set('k',lg.key);
+  let r;try{r=await fetch(u,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})}catch{throw err('Giriş kaydı servisine ulaşılamadı.')}
+  if(r.status===403)throw err('Servis gizli anahtarı eşleşmiyor. Giriş kaydını yeniden etkinleştirin.');
+  if(!r.ok)throw err('Giriş kaydı okunamadı (kod '+r.status+').');
+  const j=await r.json().catch(()=>({}));return Array.isArray(j.items)?j.items:[];
+}
+async function logDecode(s,items){
+  const priv=await C.importKey('jwk',s.admin.logKey,RSA,false,['decrypt']),out=[];
+  for(const it of items){try{
+    const p=JSON.parse(td.decode(new Uint8Array(await C.decrypt({name:'RSA-OAEP'},priv,un64(it.e)))));
+    if(p&&p.u&&p.t)out.push({u:String(p.u).slice(0,64),t:p.t,full:!!p.full});
+  }catch{}}
+  out.sort((a,b)=>a.t<b.t?1:-1);return out;
+}
+function enableLog(){
+  const key=b64(rnd(18)).replace(/\W/g,'x');
+  modal('Giriş kaydını etkinleştir',[
+    h('p',{},'Girişleri kaydetmek için Cloudflare’de küçük, ücretsiz bir servis (Worker) kuracaksın. Adımlar yanında verilen “Kurulum” dosyasında.'),
+    h('p',{},h('b',{},'1) Servis gizli anahtarı')),h('p',{class:'hint'},'Worker kurulumunda KASA_SECRET değişkenine bunu yapıştır:'),h('p',{class:'pw'},key),
+    h('p',{},h('b',{},'2) Worker adresi')),field('','url',{required:true,inputmode:'url',placeholder:'https://...workers.dev'},'Worker’ı yayınlayınca aldığın adresi yapıştır.')
+  ],'Bağla ve etkinleştir',async d=>{
+    const url=safeUrl(d.get('url').trim());
+    if(!url||!/^https:/i.test(url))throw err('https:// ile başlayan geçerli bir adres girin.');
+    let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({k:key,ping:true})})}
+    catch{throw err('Adrese ulaşılamadı. Worker’ın yayında olduğundan emin olun.')}
+    if(r.status===403)throw err('Gizli anahtar eşleşmedi. Worker’daki KASA_SECRET değerini yukarıdaki anahtarla birebir aynı yapın.');
+    if(!r.ok)throw err('Servis beklenen yanıtı vermedi (kod '+r.status+'). Worker kodunu kontrol edin.');
+    const kp=await C.generateKey({...RSA,modulusLength:3072,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']);
+    const pub=b64(await C.exportKey('spki',kp.publicKey)),jwk=await C.exportKey('jwk',kp.privateKey);
+    await commit(w=>{w.links.log={url,pub,key};w.admin.logKey=jwk});
+    toast('Giriş kaydı etkinleştirildi');
+  });
+}
+const fmtDT=t=>{const d=new Date(t);return isNaN(d)?'—':d.toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})};
+function logPanel(){
+  const lg=S.links.log;
+  if(!lg||!S.admin.logKey)return h('div',{class:'panel'},h('h2',{},'Giriş kayıtları'),
+    h('p',{},'Hangi kullanıcının ne zaman ve kaç kez giriş yaptığını kaydeder. Kayıtlar şifrelidir; yalnızca tam yetkili yöneticiler görebilir. Görüntüleme yetkisi olan kullanıcıların girişleri de güvenli biçimde sayılır.'),
+    btn('Giriş kaydını etkinleştir',enableLog,'main'));
+  const box=h('div',{},h('p',{class:'empty'},'Yükleniyor…'));
+  const load=async()=>{
+    box.replaceChildren(h('p',{class:'empty'},'Yükleniyor…'));
+    try{
+      const recs=await logDecode(S,await logFetch(S));
+      const by=new Map();
+      for(const r of recs){const m=by.get(r.u)||{n:0,last:'',full:r.full};m.n++;if(r.t>m.last)m.last=r.t;by.set(r.u,m)}
+      const sum=[...by.entries()].sort((a,b)=>b[1].n-a[1].n);
+      box.replaceChildren(
+        sum.length?h('ul',{class:'items'},sum.map(([u,m])=>h('li',{},h('div',{},h('strong',{},u),h('p',{},m.n+' giriş · son: '+fmtDT(m.last)))))):h('p',{class:'empty'},'Henüz giriş kaydı yok.'),
+        recs.length>0&&h('details',{},h('summary',{},'Son girişler ('+Math.min(recs.length,100)+')'),
+          h('ul',{class:'items'},recs.slice(0,100).map(r=>h('li',{},h('div',{},h('strong',{},r.u),h('p',{},fmtDT(r.t)+(r.full?'':' · görüntüleme')))))))
+      );
+    }catch(e){box.replaceChildren(h('p',{class:'err'},say(e)))}
+  };
+  load();
+  return h('div',{class:'panel'},
+    h('div',{class:'phead'},h('h2',{},'Giriş kayıtları'),
+      h('div',{class:'row'},btn('Yenile',load,'text'),
+        btn('Temizle',()=>ask('Tüm giriş kayıtları silinsin mi?','Servisteki kayıtlar kalıcı olarak silinir, giriş kaydı açık kalır.','Kayıtları sil',async()=>{
+          const lg=S.links.log;let r;try{r=await fetch(lg.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:lg.key,clear:true})})}catch{throw err('Servise ulaşılamadı.')}
+          if(!r.ok)throw err('Silinemedi (kod '+r.status+').');toast('Kayıtlar silindi')}),'text red'),
+        btn('Kapat',()=>ask('Giriş kaydı kapatılsın mı?','Yeni girişler artık kaydedilmez. Servisteki eski kayıtlar silinmez; isterseniz önce “Temizle” deyin.','Kapat',async()=>{
+          await commit(w=>{delete w.links.log;delete w.admin.logKey});toast('Giriş kaydı kapatıldı')}),'text'))),
+    box);
+}
 function usersView(){
   return[h('div',{class:'tools'},h('h1',{},'Yöneticiler'),btn('Yönetici ekle',addUser,'main')),
     h('ul',{class:'items'},S.admin.users.map(u=>{const me=u.id===S.id;return h('li',{},h('div',{},h('strong',{},u.name+(me?' (siz)':'')),h('p',{},ROLE[u.role]+', eklenme: '+u.at.split('-').reverse().join('.'))),
       h('div',{class:'act'},!me&&btn('Yetki',()=>changeRole(u),'text'),btn(me?'Şifremi değiştir':'Yeni şifre',()=>newPass(u),'text'),!me&&btn('Sil',()=>removeUser(u),'text red')))})),
+    logPanel(),
     h('div',{class:'panel'},h('h2',{},'GitHub anahtarı'),h('p',{},'Değişiklikler bu anahtarla kaydedilir. Süresi dolduğunda linkler görünmeye devam eder, ancak kayıt yapılamaz.'),btn('Anahtarı yenile',()=>changeToken()))];
 }
 function render(){
