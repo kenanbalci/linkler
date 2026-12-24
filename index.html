@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XEh9WMzqvhHOZ09sdqsd6as+viVlOnFRDiSNAxaNyGI='; style-src 'sha256-ld+zIy10FTl9FWxUejrqLpiXNtdtqLMMPrNjjGyH4pE='; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zRDG7qkaSiMT/YcLtqYEN2IFScaBQCSiSiAAoeUQZ8E='; style-src 'sha256-OJUyUEOXaXyVOkemG5Q/va9ktOobK0guFANIL2iCdkw='; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
@@ -117,6 +117,7 @@ ul.items{list-style:none;margin:0;padding:0}
 .panel{background:var(--sheet);border:1px solid var(--line);padding:1.25rem;margin-top:2rem}
 .panel p{max-width:46rem;margin:.4rem 0 1rem}
 .warn{border-left:5px solid var(--yel);background:var(--note);padding:.75rem 1rem;margin-top:1rem}
+.gapt{margin-top:1rem}
 .phead{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem}
 .phead h2{margin-top:.2rem}
 .panel .cnt{align-self:center}
@@ -747,8 +748,15 @@ function logPanel(){
           await commit(w=>{delete w.links.log;delete w.admin.logKey});toast('Giriş kaydı kapatıldı')}),'text'))),
     box);
 }
+function claimOwner(){
+  modal('Kendini sahip yap',[h('p',{},'Bu kasada henüz “sahip” tanımlı değil, bu yüzden tüm tam yetkililer geçici olarak sahip yetkisine sahip. Kendini sahip yaparsan, bundan sonra yalnızca sahip(ler) yönetici ekleyip çıkarabilir ve ayarları değiştirebilir; diğer tam yetkililer link yönetimiyle sınırlı olur.')],'Beni sahip yap',async()=>{
+    await commit(w=>{if(!effOwner(w))throw err('Bu işlem için yetkiniz yok.');infoOf(w,S.id).role='owner'});toast('Sahip olarak atandınız');
+  });
+}
 function usersView(){
+  const selfRec=S.admin.users.find(u=>u.id===S.id),noOwner=!S.admin.users.some(u=>u.role==='owner');
   return[h('div',{class:'tools'},h('h1',{},'Yöneticiler'),S.owner&&btn('Yönetici ekle',addUser,'main')),
+    selfRec&&selfRec.role!=='owner'&&noOwner&&h('div',{class:'panel'},h('div',{class:'warn'},h('strong',{},'Bu kasada henüz “sahip” yok.'),' Şu an tüm tam yetkililer sahip yetkisine sahip. Yalnızca senin yönetmen için kendini sahip olarak ata:'),h('div',{class:'row gapt'},btn('Beni sahip yap',claimOwner,'main'))),
     h('ul',{class:'items'},S.admin.users.map(u=>{const me=u.id===S.id,canEdit=S.owner&&!me&&u.role!=='owner';return h('li',{},h('div',{},h('strong',{},u.name+(me?' (siz)':'')),h('p',{},ROLE[u.role]+', eklenme: '+u.at.split('-').reverse().join('.'))),
       h('div',{class:'act'},canEdit&&btn('Yetki',()=>changeRole(u),'text'),(me||canEdit)&&btn(me?'Şifremi değiştir':'Yeni şifre',()=>newPass(u),'text'),canEdit&&btn('Sil',()=>removeUser(u),'text red')))})),
     logPanel(),
