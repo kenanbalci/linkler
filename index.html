@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-06fEyURjycvGWTMvu1ovmFUtZJ05rw8YqHHyfBeAW0U='; style-src 'sha256-UQC8mBezTOFVJduX0+YZN0okJLi5aoZqQlTFIAGvi8Y='; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O1m4V4wBLe/itLcY28y4BxrPL1cGeJayicZjTSj20kI='; style-src 'sha256-UQC8mBezTOFVJduX0+YZN0okJLi5aoZqQlTFIAGvi8Y='; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
@@ -601,7 +601,7 @@ function listEl(){
         full&&h('div',{class:'row'},btn('Link ekle',()=>editLink(s),'text'),btn('Düzenle',()=>editSection(s),'text'),
           btn('Sil',()=>ask('“'+s.name+'” silinsin mi?',s.items.length?'Bölümdeki '+s.items.length+' link de silinir.':'Bölüm boş.','Bölümü sil',async()=>{await commit(w=>{w.links.sections=w.links.sections.filter(x=>x.id!==s.id)},{log:'Bölüm silindi: '+s.name});toast('Bölüm silindi')}),'text red'))),
       h('ul',{class:'items',hidden:!open},items.length?items.map(i=>{const ic=iconEl(String(i.icon||''));return h('li',{},
-        h('div',{class:ic&&'has'},ic,h('div',{},safeUrl(i.url)?h('a',{href:safeUrl(i.url),download:isBat(i.url)&&i.url.startsWith(location.origin+'/')?decodeURIComponent(i.url.split('/').pop()):null,target:'_blank',rel:'noopener noreferrer'},i.title):i.title,h('p',{},i.note||new URL(i.url).hostname))),
+        h('div',{class:ic&&'has'},ic,h('div',{},safeUrl(i.url)?h('a',{href:safeUrl(i.url),download:isBat(i.url)&&i.url.startsWith(location.origin+'/')?decodeURIComponent(i.url.split('/').pop()):null,target:'_blank',rel:'noopener noreferrer',onauxclick:()=>logAccess(S,i.title),onclick:()=>logAccess(S,i.title)},i.title):i.title,h('p',{},i.note||new URL(i.url).hostname))),
         full&&h('div',{class:'act'},btn('Düzenle',()=>editLink(s,i),'text'),btn('Sil',()=>ask('“'+i.title+'” silinsin mi?','Link listeden kaldırılır.','Linki sil',async()=>{await commit(w=>{for(const x of w.links.sections)x.items=x.items.filter(z=>z.id!==i.id)},{log:'Link silindi: '+i.title});toast('Link silindi')}),'text red')))})
         :h('li',{class:'empty'},h('div',{},'Bu bölümde henüz link yok.')))));
   }
@@ -685,6 +685,7 @@ async function logSend(s,rec){
 }
 const logVisit=s=>logSend(s,{u:s.name,t:new Date().toISOString(),full:s.full});
 const logAction=(s,act)=>logSend(s,{u:s.name,t:new Date().toISOString(),act:String(act).slice(0,120)});
+const logAccess=(s,title)=>logSend(s,{u:s.name,t:new Date().toISOString(),acc:String(title).slice(0,120)});
 async function logFetch(s){
   const lg=s.links.log,u=new URL(lg.url);u.searchParams.set('k',lg.key);
   let r;try{r=await fetch(u,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})}catch{throw err('Giriş kaydı servisine ulaşılamadı.')}
@@ -696,7 +697,7 @@ async function logDecode(s,items){
   const priv=await C.importKey('jwk',s.admin.logKey,RSA,false,['decrypt']),out=[];
   for(const it of items){try{
     const p=JSON.parse(td.decode(new Uint8Array(await C.decrypt({name:'RSA-OAEP'},priv,un64(it.e)))));
-    if(p&&p.u&&p.t)out.push({u:String(p.u).slice(0,64),t:p.t,full:!!p.full,act:p.act?String(p.act).slice(0,120):''});
+    if(p&&p.u&&p.t)out.push({u:String(p.u).slice(0,64),t:p.t,full:!!p.full,act:p.act?String(p.act).slice(0,120):'',acc:p.acc?String(p.acc).slice(0,120):''});
   }catch{}}
   out.sort((a,b)=>a.t<b.t?1:-1);return out;
 }
@@ -730,7 +731,7 @@ function logPanel(){
     box.replaceChildren(h('p',{class:'empty'},'Yükleniyor…'));
     try{
       const all=await logDecode(S,await logFetch(S));
-      const recs=all.filter(r=>!r.act),acts=all.filter(r=>r.act);
+      const recs=all.filter(r=>!r.act&&!r.acc),acts=all.filter(r=>r.act),accs=all.filter(r=>r.acc);
       const by=new Map();
       for(const r of recs){const m=by.get(r.u)||{n:0,last:'',full:r.full};m.n++;if(r.t>m.last)m.last=r.t;by.set(r.u,m)}
       const sum=[...by.entries()].sort((a,b)=>b[1].n-a[1].n);
@@ -739,7 +740,9 @@ function logPanel(){
         sum.length?h('ul',{class:'items'},sum.map(([u,m])=>h('li',{},h('div',{},h('strong',{},u),h('p',{},m.n+' giriş · son: '+fmtDT(m.last)))))):h('p',{class:'empty'},'Henüz giriş kaydı yok.'),
         recs.length>0&&h('details',{},h('summary',{},'Son girişler ('+Math.min(recs.length,100)+')'),
           h('ul',{class:'items'},recs.slice(0,100).map(r=>h('li',{},h('div',{},h('strong',{},r.u),h('p',{},fmtDT(r.t)+(r.full?'':' · görüntüleme'))))))),
-        h('h3',{class:'logh'},'Son işlemler'),
+        h('h3',{class:'logh'},'Son erişimler (hangi linke tıklandı)'),
+        accs.length?h('ul',{class:'items'},accs.slice(0,100).map(r=>h('li',{},h('div',{},h('strong',{},r.u),h('p',{},r.acc+' · '+fmtDT(r.t)))))):h('p',{class:'empty'},'Henüz erişim kaydı yok.'),
+        h('h3',{class:'logh'},'Son işlemler (yönetici değişiklikleri)'),
         acts.length?h('ul',{class:'items'},acts.slice(0,100).map(r=>h('li',{},h('div',{},h('strong',{},r.u),h('p',{},r.act+' · '+fmtDT(r.t)))))):h('p',{class:'empty'},'Henüz işlem kaydı yok.')
       ].filter(Boolean));
     }catch(e){box.replaceChildren(h('p',{class:'err'},say(e)))}
