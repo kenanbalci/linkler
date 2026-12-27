@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9Xfz+C3Cqk8K8CU4L4xYjS0m6rwCjYuRII8ryQ55+dA='; style-src 'unsafe-inline'; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dünya gemi veri tabanı</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27%23e30a17%27/%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2750%27%20r%3D%2726%27%20fill%3D%27%23fff%27/%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%2750%27%20r%3D%2721%27%20fill%3D%27%23e30a17%27/%3E%3Cpath%20d%3D%27M52.00%2050.00L77.33%2041.77L61.67%2063.31L61.67%2036.69L77.33%2058.23Z%27%20fill%3D%27%23fff%27/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a1d);--ink:light-dark(#10262b,#e6f0f0);--soft:light-dark(#4b6368,#9db5b8);--line:light-dark(#c9d6d7,#2b4448);--panel:light-dark(#e9f0ef,#13282c);--sea:#0b4a52;--red:light-dark(#b8281d,#ff7b6b);--act:light-dark(#0b4a52,#8fd6d3);--onact:light-dark(#fff,#08262a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Segoe UI",system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h2{font-size:28px}p{margin:0}a{color:var(--act)}
+.band{padding-inline:max(16px,calc((100vw - 1240px)/2))}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+input,select{height:44px;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:0 10px}
+.b{min-height:44px;padding:0 16px;border:1px solid var(--act);background:none;color:var(--act);border-radius:4px;font-weight:600;cursor:pointer}
+.b.on,.b.main{background:var(--act);color:var(--onact)}.b:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#gate{min-height:100dvh;display:grid;align-content:center;justify-items:center;background:var(--sea);padding:20px;border-bottom:16px solid #b8281d}
+#gate form{background:var(--bg);padding:26px;border-radius:6px;width:min(420px,100%);display:grid;gap:14px}
+#gate h1{font-size:32px}#gate .err{margin:0}
+.who{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:flex-end;font-size:15px;margin-bottom:10px}
+.who a{color:#fff}.who button{background:none;border:1px solid #fff;border-radius:4px;color:#fff;min-height:44px;padding:0 14px;cursor:pointer}.who span{margin-inline-end:auto}
+</style>
+<div id="gate"><form id="login"><h1>Gemi veri tabanı</h1><p id="gmsg">Yükleniyor…</p>
+<label id="gu" hidden><span>Kullanıcı adı</span><input id="user" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+<label id="gp" hidden><span>Şifre</span><input id="pass" type="password" autocomplete="current-password" required></label>
+<p class="err" id="gerr" role="alert" hidden></p><button class="b main" id="gb" type="submit" hidden>Giriş yap</button>
+<noscript>Bu sayfa için JavaScript gereklidir.</noscript></form></div>
+<div id="app" hidden>
+<style>
+.top{background:var(--sea);color:#fff;padding-block:28px 0}
+.top h1{font-size:clamp(32px,5vw,46px)}
+.top .lead{color:#cfe3e3;max-width:68ch;margin-top:8px}
+#fleet{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:2px 14px;margin-top:20px;padding-bottom:18px}
+#fleet button{display:grid;grid-template-rows:46px auto auto;text-align:start;background:none;border:0;border-bottom:3px solid transparent;color:#fff;padding:6px 4px 8px;cursor:pointer;line-height:1.2}
+#fleet button:hover{background:#ffffff14}#fleet button[aria-pressed=true]{background:#ffffff24;border-color:#ff7b6b}
+#fleet svg{align-self:end;display:block;height:auto;margin-bottom:6px;overflow:visible}
+#fleet b{font-weight:600;font-size:15px}#fleet span{color:#cfe3e3;font-size:14px;font-variant-numeric:tabular-nums}
+#fleet button:focus-visible{outline-color:#fff}
+.boot{height:14px;background:#b8281d}
+@media(max-width:600px){#fleet{display:flex;overflow-x:auto}#fleet button{flex:0 0 150px}}
+</style>
+<header class="top">
+<div class="band">
+<div class="who"><span id="me"></span><a href="./">Linkler sayfası</a><button id="lock">Kilitle</button></div>
+<h1>Dünya gemi veri tabanı</h1>
+<p class="lead" id="lead">Gemi kayıtları yükleniyor…</p>
+<div id="fleet" aria-label="Gemi kategorileri"></div>
+</div>
+<div class="boot"></div>
+</header>
+
+<style>
+.find{background:var(--panel);padding-block:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row>label{flex:1 1 170px}.row>.wide{flex:3 1 280px}
+label>span,fieldset legend{display:block;font-size:14px;font-weight:500;color:var(--soft);margin-bottom:3px;padding:0}
+details.more{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--act)}
+summary::before{content:"+";width:20px;font-size:20px}details[open]>summary::before{content:"–"}
+#rng{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 16px}
+fieldset{border:0;margin:0;padding:0}fieldset div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px}.chk input{width:20px;height:20px;flex:none;accent-color:var(--act)}
+</style>
+<section class="find band" aria-label="Arama ve filtreler">
+<div class="row">
+<label class="wide"><span>Ad, IMO, MMSI, çağrı işareti veya tersane</span><input id="q" type="search" autocomplete="off" placeholder="Örneğin 9811000 veya Ever Given"></label>
+<label><span>Gemi tipi</span><select id="type"></select></label>
+<label><span>Bayrak</span><select id="flag"></select></label>
+</div>
+<details class="more" id="more"><summary>Ölçü, tonaj ve yıl aralıkları</summary><div id="rng"></div></details>
+<div class="row" style="align-items:center;margin-top:8px">
+<label class="chk" style="flex:0 1 auto"><input type="checkbox" id="mine"> Yalnız sonradan eklenenler</label>
+<label class="chk" style="flex:0 1 auto"><input type="checkbox" id="full"> Yalnız GT, DWT, LOA ve yılı dolu olanlar</label>
+<button class="b" id="clear">Filtreleri temizle</button>
+</div>
+</section>
+
+<style>
+.work{padding-block:24px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.bar h2{flex:1 1 220px}
+.bar h2 small{display:block;font:15px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--soft);margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th{text-align:start;white-space:nowrap;border-bottom:2px solid var(--ink);padding:0}
+th button{background:none;border:0;font-weight:600;font-size:14px;min-height:44px;padding:0 10px;cursor:pointer;width:100%;text-align:inherit;white-space:nowrap}
+td{padding:4px 10px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.n{text-align:end}.nm button{background:none;border:0;color:var(--act);font-weight:600;min-height:36px;padding:0;cursor:pointer;text-align:start}
+tbody tr:hover{background:var(--panel)}
+.nm{position:sticky;left:0;background:var(--bg)}
+@media(max-width:600px){td.nm{max-width:38vw;white-space:normal}}
+#cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));padding-bottom:10px}
+.pg{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px;flex-wrap:wrap}
+#sumrows button{display:grid;grid-template-columns:minmax(110px,230px) minmax(0,1fr) 92px;gap:12px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);min-height:44px;text-align:start;cursor:pointer;padding:4px 0}
+#sumrows button:hover{background:var(--panel)}#sumrows i{display:block;height:20px;background:var(--act);min-width:2px}
+#sumrows em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums;font-weight:600}
+.empty{padding:36px 0;font-size:18px}
+#msg{position:fixed;inset:auto 16px 16px;margin:auto;max-width:520px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:4px;z-index:9}
+</style>
+<main class="work band">
+<div class="bar">
+<h2><span id="count">Yükleniyor</span><small id="sub"></small></h2>
+<button class="b on" id="vlist">Liste</button><button class="b" id="vsum">Özet</button>
+<button class="b" id="exx">Excel indir</button><button class="b" id="exc">CSV indir</button>
+</div>
+<div id="list">
+<details class="more" style="margin:0"><summary>Sütunları seç</summary><div id="cols"></div></details>
+<div class="scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+<p class="empty" id="none" hidden>Bu ölçütlere uyan gemi yok. Bir filtreyi gevşetmeyi deneyin.</p>
+<div class="pg"><button class="b" id="prev">Önceki</button><span id="pg"></span><button class="b" id="next">Sonraki</button></div>
+</div>
+<div id="sum" hidden>
+<div class="row" style="margin-bottom:12px">
+<label><span>Gruplama</span><select id="grp"><option value="cat">Kategori</option><option value="type">Gemi tipi</option><option value="flag">Bayrak</option><option value="year">Yapım dönemi (5 yıl)</option><option value="builder">Tersane</option></select></label>
+<label><span>Değer</span><select id="mea"><option value="n">Gemi sayısı</option><option value="gt">Toplam GT</option><option value="dwt">Toplam DWT</option><option value="loa">Ortanca LOA (m)</option></select></label>
+</div>
+<div id="sumrows"></div>
+<p id="sumnote" style="margin-top:10px;color:var(--soft)"></p>
+</div>
+</main>
+
+<style>
+.own{background:var(--panel);padding-block:28px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
+.two p{margin:8px 0 14px;max-width:62ch}
+.file{display:inline-flex;align-items:center;position:relative}.file input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
+.file:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.src{padding-block:28px 48px}.src p{max-width:75ch;margin-top:10px}
+</style>
+<section class="own band" id="own">
+<div class="two">
+<div><h2>Excel dosyanızı ekleyin</h2><p>Sütun adları otomatik eşleştirilir, siz onaylarsınız. IMO numarası aynı olan gemi yeni satır açmaz, boş alanları tamamlanır. Tanınmayan sütunlar da geminin kartında saklanır.</p>
+<span class="b main file">Excel veya CSV seç<input type="file" id="file" accept=".xlsx,.xls,.csv" aria-label="Excel veya CSV seç"></span></div>
+<div><h2>Tek gemi ekleyin</h2><p>Listede olmayan bir gemiyi elle girin. Var olan bir geminin bilgisini düzeltmek için adına dokunup düzenleyin. Eklemeleriniz GitHub deposuna şifreli kaydedilir; girişi olan herkes görür.</p>
+<button class="b main" id="add">Yeni gemi</button></div>
+</div>
+</section>
+<footer class="src band">
+<h2>Bu veri neyi kapsar?</h2>
+<p>Liste, dünyadaki bütün gemileri içermez ve faal gemi envanteri değildir; eski kayıtlar da vardır. Bayrak, ad ve MMSI zamanla değişmiş olabilir. Makine gücü ve derinlik bilgisi kaynakta yoktur. Resmî bir işte kullanmadan önce kaydı Equasis veya klas kuruluşundan doğrulayın.</p>
+<p id="cover"></p>
+<p>Kaynak: Kim, Hyoungchul (2026), <a href="https://github.com/hchulkim/vessels">Vessels: Vessel Identifiers and Characteristics</a>, 1 Ekim 2026 sürümü, <a href="gemiler-LISANS.txt">GPL-2.0</a>. Derlemenin dayandığı kaynaklar: EU MRV, INTERTANKO, MarineVessels, IMO-Vessel-Codes, Wikidata, NOAA AIS, Global Fishing Watch. Kategoriler, Türkçe bayrak adları ve ölçü ayıklaması bu uygulama için eklendi. LOA ve genişlik birimi kaynakta doğrulanmamıştır; NOAA kayıtlarıyla karşılaştırıldığında metreyle uyumludur.</p>
+</footer>
+</div>
+
+<style>
+dialog{border:0;border-radius:6px;padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#04181bb0}
+.dh{background:var(--sea);color:#fff;padding:20px 22px 16px;border-bottom:8px solid #b8281d}.dh h2{font-size:34px;overflow-wrap:anywhere}.dh p{color:#cfe3e3;margin-top:4px}
+.dc{padding:18px 22px 22px}
+dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 20px;margin:0}dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}dd.no{font-weight:400;color:var(--soft)}
+.dc .note{margin-top:14px;font-size:15px}.dc .row{margin-top:18px}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 16px}
+.err{color:var(--red);font-weight:600;margin-top:12px}
+</style>
+<dialog id="dlg"></dialog>
+<div id="msg" role="status" hidden></div>
+
+<script>'use strict';
+(()=>{
+if(window.top!==window.self){document.body.textContent='Bu sayfa başka bir sitenin içinde açılamaz.';return}
+if(!window.crypto||!crypto.subtle){document.body.textContent='Bu sayfa yalnızca https:// adresinden açıldığında çalışır.';return}
+/* Şifreleme, giriş ve GitHub kodu index.html ile aynıdır; aynı kasa (vault.json) kullanılır. */
+/* ---------- yardımcılar ---------- */
+const FILE='vault.json', ITER=1000000, IDLE=10*60*1000, API='https://api.github.com/repos/';
+const te=new TextEncoder(), td=new TextDecoder(), C=crypto.subtle;
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const un64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
+const cat=(a,b)=>{const r=new Uint8Array(a.length+b.length);r.set(a);r.set(b,a.length);return r};
+const uid=()=>b64(rnd(9)).replace(/\W/g,'x');
+const err=m=>Object.assign(new Error(m),{ui:true});
+/* Öğe üretici: kullanıcı metni daima textContent olarak yazılır, HTML olarak yorumlanmaz. */
+function h(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const[k,v]of Object.entries(props||{})){
+    if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else if(v===true)e.setAttribute(k,'');
+    else if(v!==false&&v!=null)k==='value'?e.value=v:e.setAttribute(k,v);
+  }
+  e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e;
+}
+const mkbtn=(t,f,c)=>h('button',{type:'button',class:c||'',onclick:f},t);
+const safeUrl=s=>{try{const u=new URL(s);return u.protocol==='https:'||u.protocol==='http:'?u.href:null}catch{return null}};
+
+/* ---------- şifreleme ---------- */
+const aes=raw=>C.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+async function seal(key,bytes,ctx){const iv=rnd(12);return{iv:b64(iv),ct:b64(await C.encrypt({name:'AES-GCM',iv,additionalData:te.encode(ctx)},key,bytes))}}
+async function unseal(key,o,ctx){return new Uint8Array(await C.decrypt({name:'AES-GCM',iv:un64(o.iv),additionalData:te.encode(ctx)},key,un64(o.ct)))}
+const RSA={name:'RSA-OAEP',hash:'SHA-256'};
+async function derive(user,pass,kdf){
+  if(!(kdf.it>=ITER))throw err('Kasa dosyası geçersiz.');
+  const base=await C.importKey('raw',te.encode(pass.normalize('NFC')),'PBKDF2',false,['deriveBits']);
+  const bits=await C.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:kdf.it,salt:cat(un64(kdf.salt),te.encode(user))},base,256);
+  const hk=await C.importKey('raw',bits,'HKDF',false,['deriveBits','deriveKey']);
+  const p=i=>({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:te.encode(i)});
+  return{id:b64(await C.deriveBits(p('kimlik'),hk,128)),key:await C.deriveKey(p('anahtar'),hk,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
+}
+/* Her yöneticinin kendi anahtar çifti vardır; özel anahtar yalnızca onun şifresiyle açılır. */
+async function makeUser(name,pass,role,kdf){
+  const d=await derive(name,pass,kdf);
+  const kp=await C.generateKey({...RSA,modulusLength:3072,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']);
+  const pk8=await C.exportKey('pkcs8',kp.privateKey);
+  return{
+    rec:{id:d.id,p:await seal(d.key,pk8,'ozel|'+d.id),b:''},
+    info:{id:d.id,name,role,pub:b64(await C.exportKey('spki',kp.publicKey)),at:new Date().toISOString().slice(0,10)},
+    priv:await C.importKey('pkcs8',pk8,RSA,false,['decrypt'])
+  };
+}
+/* Görüntüleyicinin kutusunda yalnızca okuma anahtarı bulunur; GitHub anahtarını açan ikinci anahtar yoktur. */
+async function box(info,dk,ak){
+  const pub=await C.importKey('spki',un64(info.pub),RSA,false,['encrypt']);
+  return b64(await C.encrypt({name:'RSA-OAEP'},pub,info.role==='view'?dk:cat(dk,ak)));
+}
+
+/* ---------- GitHub ---------- */
+const LS='kasa-konum:'+location.pathname, OPENK='kasa-acik:'+location.pathname;
+function candidates(){
+  const m=location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);if(!m)return[];
+  const seg=location.pathname.split('/').slice(1,-1).map(decodeURIComponent),o=m[1],out=[];
+  if(seg.length)out.push({o,r:seg[0],d:seg.slice(1).join('/')});
+  out.push({o,r:m[0].toLowerCase(),d:seg.join('/')});return out;
+}
+const pageFile=()=>{const f=decodeURIComponent(location.pathname.split('/').pop());return /\.html?$/i.test(f)?f:'index.html'};
+const enc=p=>p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+const urlOf=(l,f)=>API+encodeURIComponent(l.o)+'/'+encodeURIComponent(l.r)+'/contents/'+enc(l.d+'/'+f);
+async function gh(url,token,opt={}){
+  const headers={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  if(token)headers.Authorization='Bearer '+token;
+  try{return await fetch(url,{...opt,headers,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})}
+  catch{throw err('GitHub’a ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.')}
+}
+const parseVault=t=>{const v=JSON.parse(t);if(v.v!==1||!Array.isArray(v.u))throw err('Kasa dosyası okunamadı.');return v};
+async function apiFile(loc,token,name){
+  const r=await gh(urlOf(loc,name),token);
+  if(r.status===404)return null;
+  if(r.status===401)throw err('GitHub anahtarı geçersiz ya da süresi dolmuş. “Yöneticiler” sayfasından yenileyin.');
+  if(!r.ok)throw err('GitHub isteği reddetti (kod '+r.status+'). Biraz sonra yeniden deneyin.');
+  const j=await r.json();return{text:td.decode(un64(j.content)),sha:j.sha};
+}
+async function apiRead(loc,token){const f=await apiFile(loc,token,FILE);return f&&{vault:parseVault(f.text),sha:f.sha}}
+async function put(loc,token,vault,sha,name=FILE){
+  const body={message:'Kasa güncellendi',content:b64(te.encode(JSON.stringify(vault)))};if(sha)body.sha=sha;
+  const r=await gh(urlOf(loc,name),token,{method:'PUT',body:JSON.stringify(body)});
+  if(r.status===409||r.status===422)return null;
+  if(r.status===401)throw err('GitHub anahtarı geçersiz ya da süresi dolmuş. “Yöneticiler” sayfasından yenileyin.');
+  if(r.status===403||r.status===404)throw err('GitHub anahtarının bu depoya yazma izni yok. Depo seçimini ve “Contents: Read and write” iznini kontrol edin.');
+  if(!r.ok)throw err('Kaydedilemedi (kod '+r.status+').');
+  return(await r.json()).content.sha;
+}
+/* Kasayı hem sayfanın yanından hem API’den okur, daha yeni olanı kullanır. */
+async function load(){
+  let best=null,missing=true,saved=null;
+  try{saved=JSON.parse(localStorage.getItem(LS))}catch{}
+  try{
+    const r=await fetch('./'+FILE+'?t='+Date.now(),{cache:'no-store',credentials:'omit'});
+    if(r.ok)best={vault:parseVault(await r.text()),sha:null};else if(r.status!==404)missing=false;
+  }catch{missing=false}
+  const locs=best?[best.vault.loc]:[saved,...candidates()].filter(Boolean);
+  for(const l of locs){
+    try{const a=await apiRead(l);if(a){if(!best||a.vault.rev>=best.vault.rev)best=a;break}}catch{if(!best)missing=false}
+  }
+  return{best,missing,saved};
+}
+
+/* ---------- oturum: yalnızca bellekte tutulur ---------- */
+let S=null,last=Date.now();
+async function openWith(s,file){
+  const v=file.vault, rec=v.u.find(u=>u.id===s.id);
+  if(!rec)throw Object.assign(err('Bu hesabın erişimi kaldırılmış veya şifresi yenilenmiş.'),{gone:true});
+  const keys=new Uint8Array(await C.decrypt({name:'RSA-OAEP'},s.priv,un64(rec.b)));
+  const dk=keys.slice(0,32), ak=keys.length===64?keys.slice(32):null;
+  const links=JSON.parse(td.decode(await unseal(await aes(dk),v.l,'linkler')));
+  const admin=ak?JSON.parse(td.decode(await unseal(await aes(ak),v.a,'yonetim'))):null;
+  const me=admin&&admin.users.find(u=>u.id===s.id);
+  /* Geriye uyumluluk: hiç "sahip" tanımlı değilse (eski kasa), tam yetkililer sahip gibi davranır. */
+  const hasOwner=admin&&admin.users.some(u=>u.role==='owner');
+  return{...s,vault:v,sha:file.sha,dk,ak,links,admin,full:!!ak,owner:!!(me&&(me.role==='owner'||(!hasOwner&&me.role==='full')))};
+}
+async function buildVault(w,rotate){
+  if(rotate){w.dk=rnd(32);w.ak=rnd(32)}
+  for(const i of w.admin.users){const r=w.vault.u.find(u=>u.id===i.id);if(rotate||!r.b)r.b=await box(i,w.dk,w.ak)}
+  w.vault={...w.vault,rev:w.vault.rev+1,
+    l:await seal(await aes(w.dk),te.encode(JSON.stringify(w.links)),'linkler'),
+    a:await seal(await aes(w.ak),te.encode(JSON.stringify(w.admin)),'yonetim')};
+}
+/* Her kayıtta önce en güncel sürüm alınır; böylece iki yönetici birbirinin değişikliğini ezmez. */
+async function commit(change,{rotate=false,token,log}={}){
+  for(let n=0;n<4;n++){
+    const t=token||S.admin.token;
+    let f=await apiRead(S.vault.loc,t);
+    if(!f||f.vault.rev<S.vault.rev){if(!S.sha)throw err('GitHub güncel kaydı henüz vermiyor. Bir dakika sonra yeniden deneyin.');f={vault:S.vault,sha:S.sha}}
+    const w=await openWith({id:S.id,priv:S.priv,name:S.name},structuredClone(f));
+    if(!w.full)throw err('Bu işlem için tam yetki gerekiyor.');
+    await change(w);await buildVault(w,rotate);
+    const sha=await put(w.vault.loc,token||w.admin.token,w.vault,f.sha);
+    if(sha){w.sha=sha;S=w;if(log)logAction(S,log);return}
+    await new Promise(r=>setTimeout(r,400*(n+1)));
+  }
+  throw err('Aynı anda başka bir kayıt yapılıyor. Yeniden deneyin.');
+}
+const hata=e=>{if(!e.ui)console.error(e);return e.ui?e.message:'Beklenmeyen bir hata oluştu. Sayfayı yenileyip yeniden deneyin.'};
+async function logSend(s,rec){
+  const lg=s&&s.links&&s.links.log;
+  if(!lg||!lg.url||!lg.pub||!lg.key)return;
+  try{
+    const pub=await C.importKey('spki',un64(lg.pub),RSA,false,['encrypt']);
+    const e=b64(await C.encrypt({name:'RSA-OAEP'},pub,te.encode(JSON.stringify(rec))));
+    await fetch(lg.url,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify({k:lg.key,e})});
+  }catch{/* kayıt başarısız olsa bile işlem sürer */}
+}
+const logAction=(s,act)=>logSend(s,{u:s.name,t:new Date().toISOString(),act:String(act).slice(0,120)});
+
+/* ---------- eklenen gemiler: gemiler.json ----------
+   Dosya kendi anahtarıyla şifrelenir. Anahtar kasanın içinde (links.gemi) durur; bu yüzden şifre
+   değişince veri kaybolmaz. Kasa anahtarı yenilendiyse sonraki kayıtta bu anahtar da yenilenir. */
+const GEMI='gemiler.json';
+const pack=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(T)).arrayBuffer());
+const iz=async dk=>b64(await C.digest('SHA-256',cat(dk,te.encode('gemi'))));
+async function gemiOpen(o){
+  if(!o||o.v!==1)throw err('Eklenen gemilerin dosyası okunamadı.');
+  for(const k of S.links.gemi?.k||[]){let z;try{z=await unseal(await aes(un64(k)),o.e,'gemiler')}catch{continue}
+    return JSON.parse(td.decode(await pack(z,new DecompressionStream('gzip'))))}
+  throw Object.assign(err('Eklenen gemilerin kilidi açılamadı. Sayfayı yenileyip yeniden giriş yapın.'),{key:true});
+}
+async function gemiLoad(){
+  let a=null,b=null,bad=0;
+  try{const r=await fetch('./'+GEMI+'?t='+Date.now(),{cache:'no-store',credentials:'omit'});if(r.ok)a=JSON.parse(await r.text());else if(r.status!==404)bad++}catch{bad++}
+  try{const f=await apiFile(S.vault.loc,S.admin?.token,GEMI);if(f)b=JSON.parse(f.text)}catch{bad++}
+  const o=b&&(!a||b.rev>=a.rev)?b:a;
+  if(!o){if(bad>1)throw err('Eklenen gemiler yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.');return{ships:{}}}
+  return gemiOpen(o);
+}
+async function gemiSave(change,log){
+  if(!S.full)throw err('Bu işlem için tam yetki gerekiyor.');
+  const nv=await apiRead(S.vault.loc,S.admin.token);
+  if(nv&&nv.vault.rev>S.vault.rev)S=await openWith({id:S.id,priv:S.priv,name:S.name},nv);
+  if(!S.full)throw err('Bu işlem için tam yetki gerekiyor.');
+  if(S.links.gemi?.f!==await iz(S.dk))await commit(async w=>{const f=await iz(w.dk);if(w.links.gemi?.f!==f)w.links.gemi={k:[b64(rnd(32)),...(w.links.gemi?.k||[])].slice(0,3),f}});
+  for(let n=0;n<4;n++){
+    const f=await apiFile(S.vault.loc,S.admin.token,GEMI);
+    if(f&&!f.text)throw err('Eklenen gemilerin dosyası okunamayacak kadar büyümüş.');
+    const o=f?JSON.parse(f.text):{rev:0},d=f?await gemiOpen(o):{ships:{}};
+    change(d.ships);
+    const e=await seal(await aes(un64(S.links.gemi.k[0])),await pack(te.encode(JSON.stringify(d)),new CompressionStream('gzip')),'gemiler');
+    if(e.ct.length>9e5)throw err('Kayıt alanı doldu. Eklemeleri azaltın veya ek bilgi sütunlarını almadan yeniden deneyin.');
+    if(await put(S.vault.loc,S.admin.token,{v:1,rev:o.rev+1,e},f?.sha,GEMI)){if(log)logAction(S,log);mine=new Map(Object.entries(d.ships));return}
+    await new Promise(r=>setTimeout(r,400*(n+1)));
+  }
+  throw err('Aynı anda başka bir kayıt yapılıyor. Yeniden deneyin.');
+}
+
+/* ---------- uygulama ---------- */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}),N=v=>nf.format(v);
+const norm=s=>String(s??'').replace(/[ıİ]/g,'i').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const key=s=>norm(s).replace(/[^a-z0-9]/g,'');
+// k: alan, t: başlık, n: sayı, a: içe aktarma eş adları
+const F=[
+{k:'name',t:'Gemi adı',a:'gemiadi ad adi name shipname vesselname vessel gemi geminadi'},
+{k:'imo',t:'IMO',a:'imo imono imonumarasi imonumber imonr'},
+{k:'cat',t:'Kategori',a:'kategori category'},
+{k:'type',t:'Gemi tipi',a:'gemitipi tip tipi type shiptype vesseltype gemituru tur turu'},
+{k:'flag',t:'Bayrak',a:'bayrak flag flagstate bayragi bayrakdevleti'},
+{k:'year',t:'Yapım yılı',n:1,plain:1,a:'yapimyili insayili yil built yearbuilt buildyear yearofbuild insatarihi year'},
+{k:'gt',t:'GT',n:1,a:'gt grt grosston grosstonnage groston grostonaj grosstonaj'},
+{k:'nt',t:'NT',n:1,a:'nt nrt netton nettonnage nettonaj'},
+{k:'dwt',t:'DWT',n:1,a:'dwt deadweight dedveyt dwtton deadweighttonnage'},
+{k:'loa',t:'LOA (m)',n:1,a:'loa loam boy boym tamboy length lengthm lengthoverall uzunluk'},
+{k:'beam',t:'Genişlik (m)',n:1,a:'genislik genislikm en beam beamm breadth width'},
+{k:'draught',t:'Draft (m)',n:1,a:'draft draftm draught draughtm sucekimi maxdraught'},
+{k:'builder',t:'Tersane',a:'tersane builder shipyard yard insaeden shipbuilder'},
+{k:'place',t:'Yapım yeri',a:'yapimyeri insayeri buildlocation placeofbuild'},
+{k:'engine',t:'Ana makine',a:'makine anamakine engine mainengine anamakina motor'},
+{k:'mmsi',t:'MMSI',a:'mmsi mmsino'},
+{k:'call',t:'Çağrı işareti',a:'cagriisareti callsign telsizcagriisareti'},
+{k:'last',t:'Son kayıt yılı',plain:1,ro:1,a:''}];
+const FK=Object.fromEntries(F.map(f=>[f.k,f]));
+// Siluet: 100 birimlik tekne üzerine [x,y,en,boy]
+const K=[
+['Dökme yük gemisi',190,[[4,3,11,12],[20,12,10,3],[33,12,10,3],[46,12,10,3],[59,12,10,3],[72,12,10,3]]],
+['Konteyner gemisi',224,[[6,5,14,10],[22,1,7,14],[31,5,15,10],[48,4,15,11],[65,6,14,9],[81,9,8,6]]],
+['Ham petrol tankeri',264,[[4,4,10,11],[18,13,72,2],[50,8,2,7]]],
+['Petrol ve kimyasal tanker',179,[[4,3,12,12],[20,12,66,3],[40,8,3,7],[60,8,3,7]]],
+['LNG ve LPG tankeri',226,[[4,3,10,12]],[25,42,59,76]],
+['Genel kargo gemisi',109,[[4,2,13,13],[24,11,26,4],[54,11,28,4],[51,3,2,12]]],
+['Ro-ro ve araç gemisi',190,[[3,2,88,13]]],
+['Kruvaziyer, feribot ve yolcu',150,[[8,8,80,7],[13,4,66,4],[20,1,48,3]]],
+['Açık deniz ve platform',70,[[66,2,20,13],[8,12,54,3]]],
+['Römorkör',30,[[48,1,22,14],[34,7,40,8]]],
+['Balıkçı gemisi',53,[[55,2,20,13],[18,1,3,14]]],
+['Tarama ve hizmet gemisi',56,[[8,4,16,11],[48,1,3,14],[34,9,46,6]]],
+['Araştırma, kamu ve askerî',60.5,[[34,4,34,11],[48,-3,3,7]]],
+['Yat ve gezi teknesi',50,[[20,8,54,7],[30,4,32,4]]],
+['Belirsiz',81,[]]];
+const boat=([,l,b,o=[]])=>`<svg aria-hidden="true" viewBox="0 0 100 26" style="width:${l/2.64}%"><g fill="#fff">${b.map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`).join('')}${o.map(x=>`<circle cx="${x}" cy="13" r="7.5"/>`).join('')}<path d="M1 15H98L94 21H3z"/></g><path fill="#ff7b6b" d="M3 21H94L91 26H6z"/></svg>`;
+const R=['year','gt','nt','dwt','loa','beam','draught'];
+const D0={q:'',cats:[],type:'',flag:'',rng:{},mine:false,full:false,sort:'gt',dir:-1,cols:['name','imo','cat','type','flag','year','gt','dwt','loa'],grp:'cat',mea:'n',view:'list',page:0};
+const LSG='gemi-vt:'+location.pathname;let U={...D0},base=new Map(),mine=new Map(),all=[],hit=[],ready=false;
+try{U={...U,...JSON.parse(localStorage.getItem(LSG)||'{}'),page:0}}catch(e){}
+const keep=()=>{try{localStorage.setItem(LSG,JSON.stringify({...U,q:''}))}catch(e){}};
+let mt;const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,6000)};
+
+function parse(t){const o=[],L=t.split(/\r?\n/),H=L[0].split(',');
+ for(let i=1;i<L.length;i++){const s=L[i];if(!s)continue;let c;
+  if(s.indexOf('"')<0)c=s.split(',');else{c=[];let v='',q=0;for(let j=0;j<s.length;j++){const h=s[j];if(h==='"'){if(q&&s[j+1]==='"'){v+='"';j++}else q=!q}else if(h===','&&!q){c.push(v);v=''}else v+=h}c.push(v)}
+  const r={id:c[0]};for(let j=0;j<H.length;j++){const k=H[j],v=c[j];if(v)r[k]=FK[k]?.n?+v:v}
+  r.cat=r.cat||'Belirsiz';hay(r);o.push(r)}
+ return o}
+const hay=r=>r._h=norm([r.name,r.imo,r.mmsi,r.call,r.builder].join('|'));
+function merge(){const m=new Map(base);
+ for(const [id,p] of mine){const b=base.get(id),r={...b,id};for(const k in p.f)r[k]=p.f[k];if(p.f.flag)r.fsrc='';r.cat=r.cat||'Belirsiz';r.x=p.x||{};r.my=p.src||'Elle girildi';hay(r);m.set(id,r)}
+ all=[...m.values()]}
+function opts(el,k,lab){const c=new Map();for(const r of all)if(r[k]&&(k!=='type'||!U.cats.length||U.cats.includes(r.cat)))c.set(r[k],(c.get(r[k])||0)+1);
+ if(U[k]&&!c.has(U[k]))c.set(U[k],0);
+ el.innerHTML=`<option value="">${lab}</option>`+[...c].sort((a,b)=>a[0].localeCompare(b[0],'tr')).map(([v,n])=>`<option value="${esc(v)}">${esc(v)} (${N(n)})</option>`).join('');el.value=U[k]}
+const pass=(r,q,rg,skip)=>(skip==='cat'||!U.cats.length||U.cats.includes(r.cat))&&(!U.type||r.type===U.type)&&(!U.flag||r.flag===U.flag)&&(!U.mine||r.my)&&(!U.full||(r.gt&&r.dwt&&r.loa&&r.year))&&rg.every(([k,a,b])=>r[k]!=null&&r[k]>=a&&r[k]<=b)&&q.every(w=>r._h.includes(w));
+function run(){if(!ready)return;
+ const q=norm(U.q).split(/\s+/).filter(Boolean),rg=R.filter(k=>U.rng[k]?.some(v=>v!=='')).map(k=>[k,U.rng[k][0]===''?-1e9:+U.rng[k][0],U.rng[k][1]===''?1e9:+U.rng[k][1]]);
+ const cc={};hit=[];for(const r of all)if(pass(r,q,rg,'cat')){cc[r.cat]=(cc[r.cat]||0)+1;if(!U.cats.length||U.cats.includes(r.cat))hit.push(r)}
+ const k=U.sort,d=U.dir,tr=['flag','cat','type','builder'].includes(k)?new Intl.Collator('tr').compare:null;
+ hit.sort((a,b)=>{const x=a[k],y=b[k];if(x==null||x==='')return y==null||y===''?0:1;if(y==null||y==='')return -1;return d*(FK[k].n?x-y:tr?tr(x,y):x<y?-1:x>y?1:0)});
+ for(const b of $('fleet').children){b.setAttribute('aria-pressed',U.cats.includes(b.dataset.c));b.querySelector('span').textContent=N(cc[b.dataset.c]||0)+' gemi'}
+ $('count').textContent=N(hit.length)+' gemi';
+ const g=hit.reduce((s,r)=>s+(r.gt||0),0),gn=hit.reduce((s,r)=>s+(r.gt?1:0),0);
+ $('sub').textContent=hit.length?`Toplam ${N(Math.round(g))} GT (GT bilgisi olan ${N(gn)} gemi)`:'';
+ $('exx').disabled=$('exc').disabled=!hit.length;keep();show()}
+function show(){const l=U.view==='list';$('list').hidden=!l;$('sum').hidden=l;$('vlist').classList.toggle('on',l);$('vsum').classList.toggle('on',!l);l?table():summary()}
+const cell=(r,f)=>{const v=r[f.k];return v==null||v===''?'':f.n&&!f.plain?N(v):esc(v)};
+function table(){const P=50,pp=Math.max(1,Math.ceil(hit.length/P));U.page=Math.min(U.page,pp-1);const c=F.filter(f=>f.k==='name'||U.cols.includes(f.k));
+ $('th').innerHTML='<tr>'+c.map(f=>`<th scope="col" class="${f.n?'n ':''}${f.k==='name'?'nm':''}" aria-sort="${U.sort===f.k?(U.dir>0?'ascending':'descending'):'none'}"><button data-s="${f.k}">${f.t}${U.sort===f.k?(U.dir>0?' ▲':' ▼'):''}</button></th>`).join('')+'</tr>';
+ $('tb').innerHTML=hit.slice(U.page*P,U.page*P+P).map(r=>'<tr>'+c.map(f=>f.k==='name'?`<td class="nm"><button data-id="${esc(r.id)}">${esc(r.name||'Adı kayıtlı değil')}</button></td>`:`<td class="${f.n?'n':''}">${cell(r,f)}</td>`).join('')+'</tr>').join('');
+ $('none').hidden=!!hit.length;$('pg').textContent=`Sayfa ${N(U.page+1)} / ${N(pp)}`;$('prev').disabled=!U.page;$('next').disabled=U.page>=pp-1}
+const med=a=>{a.sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+function summary(){const g=U.grp,m=U.mea,G=new Map();let no=0;$('grp').value=g;$('mea').value=m;
+ for(const r of hit){let v=r[g];if(g==='year'&&v)v=Math.floor(v/5)*5;if(!v){no++;continue}if(!G.has(v))G.set(v,[]);G.get(v).push(m==='n'?1:r[m]||0)}
+ let a=[...G].map(([k,v])=>{if(m==='loa'){v=v.filter(Boolean);return[k,v.length?med(v):0]}return[k,v.reduce((x,y)=>x+y,0)]}).filter(x=>x[1]);
+ a.sort(g==='year'?(x,y)=>y[0]-x[0]:(x,y)=>y[1]-x[1]);const tot=a.length;a=a.slice(0,40);const mx=Math.max(...a.map(x=>x[1]));
+ $('sumrows').innerHTML=a.map(([k,v])=>`<button data-g="${esc(k)}"><span>${g==='year'?k+'–'+(k+4):esc(k)}</span><i style="width:${v/mx*100}%"></i><em>${N(Math.round(v))}</em></button>`).join('')||'<p class="empty">Gösterilecek kayıt yok.</p>';
+ $('sumnote').textContent=(tot>40?`En yüksek 40 grup gösteriliyor (toplam ${N(tot)}). `:'')+(no?`${N(no)} geminin bu bilgisi kaynakta yok. `:'')+'Bir satıra dokununca liste ona göre filtrelenir.'}
+function sync(){$('q').value=U.q;$('mine').checked=U.mine;$('full').checked=U.full;opts($('type'),'type','Tümü');opts($('flag'),'flag','Tümü');for(const k of R)for(const i of[0,1])$(`r-${k}-${i}`).value=U.rng[k]?.[i]??'';for(const f of F)if($('c-'+f.k))$('c-'+f.k).checked=U.cols.includes(f.k)}
+const go=()=>{U.page=0;run()};
+
+$('fleet').innerHTML=K.map(k=>`<button data-c="${k[0]}" aria-pressed="false" title="Ortanca LOA ${N(k[1])} m">${boat(k)}<b>${k[0]}</b><span></span></button>`).join('');
+$('rng').innerHTML=R.map(k=>`<fieldset><legend>${FK[k].t}</legend><div><input id="r-${k}-0" type="number" step="any" placeholder="en az" aria-label="${FK[k].t} en az"><input id="r-${k}-1" type="number" step="any" placeholder="en çok" aria-label="${FK[k].t} en çok"></div></fieldset>`).join('');
+$('cols').innerHTML=F.slice(1).map(f=>`<label class="chk"><input type="checkbox" id="c-${f.k}"> ${f.t}</label>`).join('');
+$('more').open=R.some(k=>U.rng[k]?.some(v=>v!==''));
+$('fleet').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;U.cats=U.cats.includes(c)?U.cats.filter(x=>x!==c):[...S.cats,c];U.type='';opts($('type'),'type','Tümü');go()};
+let qt;$('q').oninput=e=>{U.q=e.target.value;clearTimeout(qt);qt=setTimeout(go,180)};
+$('type').onchange=e=>{U.type=e.target.value;go()};$('flag').onchange=e=>{U.flag=e.target.value;go()};
+$('rng').oninput=()=>{for(const k of R)U.rng[k]=[$(`r-${k}-0`).value,$(`r-${k}-1`).value];clearTimeout(qt);qt=setTimeout(go,250)};
+$('mine').onchange=e=>{U.mine=e.target.checked;go()};$('full').onchange=e=>{U.full=e.target.checked;go()};
+$('clear').onclick=()=>{Object.assign(U,{q:'',cats:[],type:'',flag:'',rng:{},mine:false,full:false});sync();go()};
+$('cols').onchange=()=>{U.cols=F.filter(f=>$('c-'+f.k)?.checked).map(f=>f.k);keep();table()};
+$('th').onclick=e=>{const k=e.target.dataset.s;if(!k)return;if(U.sort===k)U.dir*=-1;else{U.sort=k;U.dir=FK[k].n?-1:1}go()};
+$('tb').onclick=e=>{const b=e.target.closest('[data-id]');if(b)card(b.dataset.id)};
+$('prev').onclick=()=>{U.page--;table()};$('next').onclick=()=>{U.page++;table()};
+$('vlist').onclick=()=>{U.view='list';keep();show()};$('vsum').onclick=()=>{U.view='sum';keep();show()};
+$('grp').onchange=e=>{U.grp=e.target.value;keep();summary()};$('mea').onchange=e=>{U.mea=e.target.value;keep();summary()};
+$('sumrows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.g,g=U.grp;if(g==='cat')U.cats=[v];else if(g==='year')U.rng.year=[v,String(+v+4)];else if(g==='builder')U.q=v;else U[g]=v;U.view='list';sync();go()};
+
+// Kart, düzenleme
+const SN={E:'EU MRV',I:'INTERTANKO',M:'MarineVessels',V:'IMO-Vessel-Codes',W:'Wikidata',N:'NOAA AIS'},dlg=$('dlg');
+const get=id=>all.find(r=>r.id===id);
+function card(id){const r=get(id);if(!r)return;const y=new Date().getFullYear();
+ const it=F.filter(f=>f.k!=='name').map(f=>[f.t,cell(r,f)+(f.k==='year'&&r.year&&r.year<=y?` (${y-r.year} yaş)`:'')]).concat(Object.entries(r.x||{}).map(([k,v])=>[esc(k),esc(v)]));
+ dlg.innerHTML=`<div class="dh"><h2>${esc(r.name||'Adı kayıtlı değil')}</h2><p>${esc([r.type||r.cat,r.flag].filter(Boolean).join(', '))}</p></div><div class="dc"><dl>${it.map(([a,b])=>`<div><dt>${a}</dt><dd class="${b?'':'no'}">${b||'Kayıt yok'}</dd></div>`).join('')}</dl>
+ <p class="note">Kaynak: ${esc([r.my,...[...(r.src||'')].map(c=>SN[c])].filter(Boolean).join(', '))}.${r.fsrc?' Bayrak, MMSI numarasının ülke kodundan çıkarıldı.':''}${r.conf?' Kaynaklar arasında farklı değerler var; doğrulayın.':''}</p>
+ <div class="row">${S.full?'<button class="b main" data-a="edit">Düzenle</button>':''}${/^\d{7}$/.test(r.imo||'')?`<a class="b" style="display:inline-flex;align-items:center;text-decoration:none" href="https://www.vesselfinder.com/vessels/details/${r.imo}">VesselFinder’da aç</a>`:''}${r.my&&S.full?`<button class="b" data-a="del">${base.has(id)?'Değişikliğimi geri al':'Gemiyi sil'}</button>`:''}<button class="b" data-a="x">Kapat</button></div></div>`;
+ dlg.dataset.id=id;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function form(id,vals){const r=vals||(id?get(id):{})||{};
+ const E=F.filter(f=>!f.ro);
+ dlg.innerHTML=`<div class="dh"><h2>${id?'Gemiyi düzenle':'Yeni gemi'}</h2></div><div class="dc"><div class="form">${E.map(f=>`<label><span>${f.t}</span>${f.k==='cat'?`<select id="f-cat">${K.map(k=>`<option${k[0]===(r.cat||'Belirsiz')?' selected':''}>${k[0]}</option>`).join('')}</select>`:`<input id="f-${f.k}" ${f.n?'inputmode="decimal"':''} ${f.k==='imo'&&id?'readonly':''} value="${esc(f.n&&typeof r[f.k]==='number'?String(r[f.k]).replace('.',','):r[f.k]??'')}">`}</label>`).join('')}</div><p class="err" id="ferr" hidden></p><div class="row"><button class="b main" data-a="save">Kaydet</button><button class="b" data-a="x">Vazgeç</button></div></div>`;
+ dlg.dataset.id=id||'';if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+const vals=()=>Object.fromEntries(F.filter(f=>$('f-'+f.k)).map(f=>[f.k,$('f-'+f.k).value.trim()]));
+// Türkçe (1.234,5) ve İngilizce (1,234.5) yazımları okur
+function num(v){if(typeof v==='number')return v;let s=String(v).replace(/[^\d.,-]/g,'');if(!/\d/.test(s))return null;const a=s.lastIndexOf(','),b=s.lastIndexOf('.');
+ if(a>=0&&b>=0)s=a>b?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
+ else if(a>=0||b>=0){const c=a>=0?',':'.',p=s.split(c);s=p.length>2||(p[1].length===3&&p[0]!=='0'&&p[0].length<=3)?p.join(''):p.join('.')}
+ const n=+s;return isFinite(n)?n:null}
+const okImo=s=>/^\d{7}$/.test(s)&&[...s].slice(0,6).reduce((t,c,i)=>t+c*(7-i),0)%10===+s[6];
+const upsert=(m,id,f,x,src)=>{const o=Object.hasOwn(m,id)?m[id]:null;m[id]={f:{...o?.f,...f},x:{...o?.x,...x},src:src||o?.src||'Elle girildi'}};
+const adi=r=>r?.name||r?.imo||'adsız';
+const ferr=t=>{$('ferr').textContent=t;$('ferr').hidden=false};
+dlg.onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a,id=dlg.dataset.id;if(!a)return;
+ if(a==='x')dlg.close()
+ if(a==='edit')form(id);
+ if(a==='del'){if(e.target.dataset.sure){try{e.target.disabled=true;await gemiSave(m=>{delete m[id]},'Gemi kaydı geri alındı: '+adi(get(id)));dlg.close();merge();sync();run();say('Kayıt geri alındı.')}catch(x){e.target.disabled=false;say(hata(x))}}else{e.target.dataset.sure=1;e.target.textContent='Emin misiniz? Onaylayın'}}
+ if(a==='save'){const v=vals(),old=id?get(id):{},f={};
+  if(!id){if(!v.name&&!v.imo)return ferr('Gemi adı veya IMO numarası girin.');if(v.imo&&!okImo(v.imo))return ferr('IMO numarası geçersiz: 7 haneli olmalı ve son hanesi kontrol hanesini tutmalı.');if(v.imo&&get(v.imo))return ferr('Bu IMO numarası zaten kayıtlı. Listeden bulup düzenleyin.')}
+  for(const k in v){let n=v[k];if(FK[k].n&&n!==''){n=num(n);if(n==null)return ferr(FK[k].t+' sayı olmalı.')}if(String(n)!==String(old[k]??''))f[k]=n}
+  if(id&&!Object.keys(f).length)return dlg.close();
+  e.target.disabled=true;const nid=id||v.imo||'k-'+Date.now().toString(36);
+  e.target.textContent='Kaydediliyor…';try{await gemiSave(m=>upsert(m,nid,f,{}),'Gemi kaydedildi: '+(v.name||v.imo));merge();sync();run();card(nid);say('Kaydedildi.')}catch(x){e.target.disabled=false;e.target.textContent='Kaydet';ferr(hata(x))}}
+ if(a==='imp')doImport(e.target)};
+$('add').onclick=()=>form('');
+
+// Excel
+/* Excel kitaplığı, anahtarlara erişemeyen ayrı bir işçide çalışır. */
+const ISCI=`;onmessage=e=>{const d=e.data,X=XLSX;try{if(d.buf){const w=X.read(d.buf);postMessage({ok:w.SheetNames.map(n=>({n,a:X.utils.sheet_to_json(w.Sheets[n],{header:1,raw:true,defval:''})}))})}
+else{const w=X.utils.book_new();d.sheets.forEach(([n,a],i)=>{const s=X.utils.aoa_to_sheet(a);if(!i){s['!cols']=a[0].map((h,j)=>({wch:j?14:26}));s['!autofilter']={ref:s['!ref']}}X.utils.book_append_sheet(w,s,n)});postMessage({ok:X.write(w,{type:'array',bookType:'xlsx',compression:true})})}}catch(x){postMessage({err:1})}}`;
+async function excel(msg){const r=await fetch('xlsx.full.min.js',{integrity:'sha256-yVBhl8r4CaB1tt7h2g02+xnacVj/6KiOewyWxdhiPJk=',credentials:'omit'});if(!r.ok)throw 0;
+ const u=URL.createObjectURL(new Blob([await r.text(),ISCI],{type:'text/javascript'})),w=new Worker(u);
+ try{return await new Promise((ok,no)=>{w.onmessage=e=>e.data.err?no():ok(e.data.ok);w.onerror=no;w.postMessage(msg)})}finally{w.terminate();URL.revokeObjectURL(u)}}
+let imp;
+const guess=h=>{const s=key(h);return s?F.find(f=>!f.ro&&f.a.split(' ').includes(s))?.k||'':''};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const wb=await excel({buf:await f.arrayBuffer()});let best=null;
+  for(const {n,a} of wb){
+   a.slice(0,20).forEach((r,i)=>{const sc=new Set(r.map(guess).filter(Boolean)).size;if(!best||sc>best.sc)best={sc,n,i,a}})}
+  if(!best||best.sc<2)return say('Bu dosyada gemi başlıkları bulunamadı. En az gemi adı veya IMO ile bir sütun daha olmalı.');
+  const head=best.a[best.i].map((h,i)=>String(h).trim()||'Sütun '+(i+1)),rows=best.a.slice(best.i+1).filter(r=>r.some(v=>v!==''));
+  const used=new Set();imp={file:f.name,head,rows};
+  dlg.innerHTML=`<div class="dh"><h2>Sütunları onaylayın</h2><p>${esc(f.name)}, “${esc(best.n)}” sayfası, ${N(rows.length)} satır</p></div><div class="dc"><div class="form">${head.map((h,i)=>{let g=guess(h);if(used.has(g))g='';used.add(g);const sm=rows.find(r=>r[i]!==''&&r[i]!=null)?.[i];return`<label><span>${esc(h)}${sm!=null?', örnek: '+esc(String(sm).slice(0,24)):''}</span><select id="m-${i}"><option value="+">Ek bilgi olarak sakla</option><option value="-"${sm==null||/^(sn|sno|sirano|no)$/.test(key(h))?' selected':''}>Alma</option>${F.filter(f=>!f.ro).map(f=>`<option value="${f.k}"${f.k===g?' selected':''}>${f.t}</option>`).join('')}</select></label>`}).join('')}</div><p class="err" id="ferr" hidden></p><div class="row"><button class="b main" data-a="imp">${N(rows.length)} satırı ekle</button><button class="b" data-a="x">Vazgeç</button></div></div>`;
+  if(!dlg.open)dlg.showModal()}catch(x){say('Dosya açılamadı. Dosyanın .xlsx, .xls veya .csv olduğundan emin olun.')}};
+const day=v=>v>20000&&v<80000?new Date(Math.round((v-25569)*864e5)).getUTCFullYear():v;
+async function doImport(b){if(!ready)return ferr('Gemi listesi henüz yükleniyor. Birkaç saniye sonra yeniden deneyin.');
+ const map=imp.head.map((h,i)=>$('m-'+i).value),pick=map.filter(m=>m.length>1);
+ if(new Set(pick).size<pick.length)return ferr('Aynı alan iki sütuna verilmiş. Birini değiştirin.');
+ if(!pick.includes('imo')&&!pick.includes('name'))return ferr('Gemi adı veya IMO sütununu seçin.');
+ if(imp.rows.length>3000)return ferr('Bir seferde en çok 3.000 satır eklenebilir. Dosyayı bölün.');
+ b.disabled=true;let neu=0,upd=0,skip=0,bad=0;const jobs=new Map();
+ for(const r of imp.rows){const f={},x={};map.forEach((m,i)=>{let v=r[i];if(v===''||v==null||m==='-')return;if(m==='+'){x[imp.head[i]]=String(v).trim();return}
+   if(m==='year'){const s=String(v).match(/\b(1[89]|20)\d\d\b/);v=s?+s[0]:day(num(v))}else if(FK[m].n)v=num(v);else v=String(v).trim();if(m==='imo')v=(v.match(/\d{7}/)||[''])[0];if(v!==''&&v!=null)f[m]=v});
+  if(!f.imo&&!f.name){skip++;continue}if(f.imo&&!okImo(f.imo))bad++;
+  if(f.type&&!f.cat){const t=norm(f.type),s=all.find(q=>q.type&&norm(q.type)===t);if(s){f.cat=s.cat;f.type=s.type}}
+  const id=f.imo||'k-'+key(f.name).slice(0,60)+(f.year||'');if(!f.imo&&!key(f.name)){skip++;continue}
+  const o=base.get(id);if(o){for(const k in f)if(o[k]!=null&&o[k]!==''&&!(k==='cat'&&o.cat==='Belirsiz')){if(k!=='imo'&&k!=='cat'&&norm(o[k])!==norm(f[k]))x[FK[k].t+' (dosyada)']=String(f[k]);delete f[k]}upd++}else{mine.has(id)?upd++:neu++}
+  const j=jobs.get(id);jobs.set(id,j?[{...j[0],...f},{...j[1],...x}]:[f,x])}
+ b.textContent='Kaydediliyor…';
+ try{await gemiSave(m=>{for(const [id,[f,x]] of jobs)upsert(m,id,f,x,imp.file)},'Excel eklendi: '+imp.file+' ('+jobs.size+' gemi)')}catch(e){b.disabled=false;b.textContent='Yeniden dene';return ferr(hata(e))}
+ dlg.close();merge();Object.assign(U,{q:'',cats:[],type:'',flag:'',rng:{},full:false,mine:true,view:'list'});sync();go();
+ say(`${N(neu)} yeni gemi eklendi, ${N(upd)} gemi güncellendi.${skip?` ${N(skip)} satır ad ve IMO olmadığı için atlandı.`:''}${bad?` ${N(bad)} IMO numarası kontrol hanesini tutmuyor.`:''}`)}
+async function out(kind){
+ const xs=[...new Set(hit.flatMap(r=>r.x?Object.keys(r.x):[]))],H=[...F.map(f=>f.t),...xs],A=[H,...hit.map(r=>[...F.map(f=>r[f.k]??''),...xs.map(k=>r.x?.[k]??'')])];
+ try{let data;if(kind==='xlsx'){say('Excel hazırlanıyor…');
+   data=new Blob([await excel({sheets:[['Gemiler',A],['Kaynak',[['Kaynak','Kim, Hyoungchul (2026). Vessels: Vessel Identifiers and Characteristics. 1 Ekim 2026 sürümü, GPL-2.0. https://github.com/hchulkim/vessels'],['Uyarı','Faal gemi envanteri değildir; bilgiler güncel olmayabilir. LOA ve genişlik birimi kaynakta doğrulanmamıştır.']]]]})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+  else data=new Blob(['\ufeff'+A.map(r=>r.map(v=>{v=typeof v==='number'?String(v).replace('.',','):String(v);if(/^[=+@-]/.test(v))v="'"+v;return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n')],{type:'text/csv'});
+  const u=URL.createObjectURL(data);h('a',{href:u,download:'gemiler.'+kind}).click();setTimeout(()=>URL.revokeObjectURL(u),6e4);logAction(S,'Liste indirildi: '+hit.length+' gemi');$('msg').hidden=true}catch(e){say('Dosya hazırlanamadı. Liste çok büyükse filtreyle daraltıp yeniden deneyin.')}}
+$('exx').onclick=()=>out('xlsx');$('exc').onclick=()=>out('csv');
+
+async function listeyiYukle(){try{const r=await fetch('gemiler.csv.gz');if(!r.ok)throw 0;const rd=r.body.getReader(),b=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;b.push(value);n+=value.length;$('count').textContent=`Yükleniyor, %${Math.min(99,Math.round(n/2026708*100))}`}
+  const L=parse(td.decode(await pack(new Blob(b),new DecompressionStream('gzip'))));for(const r of L)base.set(r.id,r);ready=true;merge();
+  $('lead').textContent=`${N(base.size)} geminin kimlik, tonaj, ölçü ve yapım bilgileri. Kategori seçmek için bir gemiye dokunun; siluetler ortanca LOA'ya göre ölçeklidir.`;
+  const pc=k=>'%'+Math.round(L.filter(r=>r[k]!=null).length/L.length*100);
+  $('cover').textContent=`Doluluk oranları: ad ${pc('name')}, tip ${pc('type')}, bayrak ${pc('flag')}, GT ${pc('gt')}, yapım yılı ${pc('year')}, DWT ${pc('dwt')}, LOA ${pc('loa')}, draft ${pc('draught')}, tersane ${pc('builder')}, ana makine %1'den az.`;
+  sync();run();
+  try{const d=await gemiLoad();mine=new Map(Object.entries(d.ships));merge();sync();run()}catch(e){say(hata(e))}}catch(e){$('count').textContent='Gemi listesi yüklenemedi';$('sub').textContent='Bağlantınızı kontrol edip sayfayı yenileyin.'}}
+
+/* ---------- giriş ve kilit ---------- */
+let dosya=null;
+const kilitle=m=>{try{if(m)sessionStorage.setItem('gemi-msg',m)}catch(e){}location.reload()};
+const goster=(t,form)=>{$('gmsg').textContent=t;for(const i of['gu','gp','gb'])$(i).hidden=!form};
+async function giris(){
+  let m='';try{m=sessionStorage.getItem('gemi-msg')||'';sessionStorage.removeItem('gemi-msg')}catch(e){}
+  const r=await load();dosya=r.best;
+  if(!dosya)return goster(r.missing?'Kasa bulunamadı. Önce Linkler sayfasındaki kurulumu tamamlayın.':'Kasa yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.',false);
+  goster((m?m+' ':'')+'Linkler sayfasındaki kullanıcı adınız ve şifrenizle giriş yapın.',true);$('user').focus();
+}
+$('login').onsubmit=async e=>{
+  e.preventDefault();if(!dosya||S)return;const b=$('gb'),bad='Kullanıcı adı veya şifre hatalı.';$('gerr').hidden=true;b.disabled=true;b.textContent='Açılıyor…';
+  try{
+    const user=$('user').value.trim().toLowerCase(),dv=await derive(user,$('pass').value,dosya.vault.kdf),rec=dosya.vault.u.find(u=>u.id===dv.id);
+    if(!rec)throw err(bad);let priv;
+    try{priv=await C.importKey('pkcs8',await unseal(dv.key,rec.p,'ozel|'+dv.id),RSA,false,['decrypt'])}catch{throw err(bad)}
+    S=await openWith({id:dv.id,name:user,priv},dosya);last=Date.now();
+    $('gate').remove();$('app').hidden=false;$('me').textContent=S.name+(S.owner?' (sahip)':S.full?'':' (sadece görüntüleme)');$('own').hidden=!S.full;
+    logAction(S,'Gemi veri tabanına giriş');listeyiYukle();
+  }catch(x){$('gerr').textContent=hata(x);$('gerr').hidden=false;b.disabled=false;b.textContent='Giriş yap'}
+};
+$('lock').onclick=()=>kilitle();
+const idle=()=>{if(S&&Date.now()-last>IDLE)kilitle('10 dakika işlem yapılmadığı için sayfa kilitlendi.')};
+for(const e of['pointerdown','keydown','scroll'])addEventListener(e,()=>{idle();last=Date.now()},{passive:true,capture:true});
+setInterval(idle,10000);document.addEventListener('visibilitychange',idle);
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+giris();
+})();
+</script>
+</body>
+</html>
