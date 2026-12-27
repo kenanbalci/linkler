@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O1m4V4wBLe/itLcY28y4BxrPL1cGeJayicZjTSj20kI='; style-src 'sha256-UQC8mBezTOFVJduX0+YZN0okJLi5aoZqQlTFIAGvi8Y='; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JdwtqW8GmqzL7FzwaSAxnSGgl+KNeCUpwhzXMtW1/uU='; style-src 'sha256-UQC8mBezTOFVJduX0+YZN0okJLi5aoZqQlTFIAGvi8Y='; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
@@ -459,7 +459,47 @@ const ICONS={
   kalp:['Kalp','M12 20C6 16 3 12.500 3 9a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 3.500-3 7-9 11z'],
   ev:['Ev','M3 11l9-8 9 8M5 9.500V21h14V9.500M10 21v-6h4v6'],
   kilit:['Kilit','M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2'],
-  buyutec:['Büyüteç','M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L21 21']
+  buyutec:['Büyüteç','M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L21 21'],
+  ayarlar:['Ayarlar','M4 7h8M16 7h4M4 17h4M12 17h8M14 5v4M8 15v4'],
+  indir:['İndir','M12 4v10M8 11l4 4 4-4M5 19h14'],
+  yukle:['Yükle','M12 20V10M8 13l4-4 4 4M5 5h14'],
+  kalem:['Düzenle','M4 20h4L18 10l-4-4L4 16zM14.500 6.500l3 3'],
+  yazici:['Yazıcı','M7 8V4h10v4M7 17H5v-7h14v7h-2M8 14h8v6H8z'],
+  disk:['Disk','M3 7h18v10H3zM7 13h.01M11 13h6'],
+  wifi:['Wi-Fi','M4.500 9a12 12 0 0 1 15 0M7.500 12.500a7.500 7.500 0 0 1 9 0M10.500 16a3 3 0 0 1 3 0M12 19h.01'],
+  kalkan:['Güvenlik','M12 3l8 3v5c0 5-3.500 8-8 10-4.500-2-8-5-8-10V6z'],
+  kamera:['Kamera','M4 7h3l1.500-2h7L17 7h3v12H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
+  monitor:['Ekran','M3 4h18v12H3zM8 20h8M12 16v4'],
+  tablet:['Tablet','M6 3h12v18H6zM10.500 18h3'],
+  bulut:['Bulut','M7.500 18a4.500 4.500 0 0 1-.5-9 6 6 0 0 1 11.300 1.500A3.500 3.500 0 0 1 17 18z'],
+  hesap:['Hesap makinesi','M5 3h14v18H5zM8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01'],
+  saat:['Saat','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.500 2'],
+  uyari:['Uyarı','M12 4L2 20h20zM12 10v5M12 18h.01'],
+  bilgi:['Bilgi','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01'],
+  soru:['Soru','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 0 1 4.500 1.500c0 1.700-2 2-2 3.500M12 17h.01'],
+  kullanici:['Kullanıcı','M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.500 20c0-4 3.500-6 7.500-6s7.500 2 7.500 6'],
+  harita:['Harita','M9 4L3 6v15l6-2 6 2 6-2V4l-6 2zM9 4v15M15 6v15'],
+  liste:['Liste','M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01'],
+  etiket:['Etiket','M3 11V4h7l11 11-7 7zM7.500 7.500h.01'],
+  bayrak2:['Bayrak','M6 21V4M6 5h12l-2.500 4L18 13H6'],
+  bina:['Bina','M4 21h16M6 21V5l6-2 6 2v16M10 21v-4h4v4M9.500 9h.01M14.500 9h.01M9.500 13h.01M14.500 13h.01'],
+  kutuphane:['Kütüphane','M5 4h3v16H5zM11 4h3v16h-3zM16.500 5l3 .8-3.200 14.600-3-.8z'],
+  guc:['Güç','M12 3v8M7.500 6.500a6.500 6.500 0 1 0 9 0'],
+  yenile:['Yenile','M20 7a8 8 0 0 0-14-1M4 17a8 8 0 0 0 14 1M4 7v4h4M20 17v-4h-4'],
+  ampul:['Fikir','M9.500 18h5M10.500 21h3M12 3a6 6 0 0 1 3.500 10.900c-.6.5-.5 1.300-.5 2.100H9c0-.8.1-1.600-.5-2.100A6 6 0 0 1 12 3z'],
+  dumen:['Dümen','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v6M12 15v6M3 12h6M15 12h6'],
+  dalga:['Dalga','M3 9c2-2.500 4-2.500 6 0s4 2.500 6 0 4-2.500 6 0M3 15c2-2.500 4-2.500 6 0s4 2.500 6 0 4-2.500 6 0'],
+  balik:['Balık','M3 12c4-6 12-6 16 0-4 6-12 6-16 0zM19 12l2-3v6zM8 11h.01'],
+  paket:['Paket','M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v9'],
+  kamyon:['Araç','M2 6h12v10H2zM14 9h4l3 3v4h-6M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'],
+  ucak:['Uçak','M21 3L3 10.500l7 2.500 2.500 7L21 3zM10 13l4-4'],
+  imza:['İmza','M3 18c3 .5 4-5 6.500-5s2 6 4.500 6 3-4 4-4M3 21h18'],
+  cetvel:['Cetvel','M4 8l4-4 12 12-4 4zM8 8l1.500 1.500M11.500 11.500l1.500 1.500M15 15l1.500 1.500'],
+  arackutusu:['Araç kutusu','M3 8h18v11H3zM8 8V6h8v2M3 13h18M10 13v2h4v-2'],
+  ceviri:['Çeviri','M4 6h9M8.500 4v2M7 6c0 4-1.500 6.500-4 8M5 10c1.500 2.500 4 4 6.500 5M12.500 20l4-9 4 9M14 17h5'],
+  onay:['Onay','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l2.500 2.500L16 9'],
+  arti:['Ekle','M12 4v16M4 12h16'],
+  sunum:['Sunum','M3 4h18M4 4v11h16V4M9 20l3-5 3 5']
 };
 const FLAGS=['Sarı-mavi flama','Kırmızı-sarı flama','Mavi-beyaz flama','Üç renkli flama','Damalı flama','Sarı-mavi çizgili flama'];
 /* Simge kaydı: f0–f5 flama, i:ad çizim, e:… emoji */
@@ -561,6 +601,22 @@ function editLink(sec,l){
 }
 /* bat klasöründeki dosyaları bulur, eksik olanları “BAT komutları” bölümüne ekler. */
 const BAT='bat', isBat=n=>/\.(bat|cmd)$/i.test(n);
+/* Dosya adından okunabilir başlık: SurucuYonetimi.bat → "Surucu Yonetimi" */
+function autoTitle(name){
+  let s=name.replace(/\.(bat|cmd)$/i,'').replace(/[_-]+/g,' ')
+    .replace(/([a-z0-9çğıöşü])([A-ZÇĞİÖŞÜ])/g,'$1 $2')
+    .replace(/([A-ZÇĞİÖŞÜ]{2,})([A-ZÇĞİÖŞÜ][a-zçğıöşü])/g,'$1 $2')
+    .replace(/\s+/g,' ').trim();
+  return s?s.charAt(0).toLocaleUpperCase('tr')+s.slice(1):name;
+}
+/* Dosyanın içindeki title satırı veya ilk anlamlı yorumdan açıklama çıkarır. */
+async function batNote(n){
+  try{const r=await fetch('./'+BAT+'/'+encodeURIComponent(n),{credentials:'omit',cache:'no-store'});
+    if(!r.ok)return'';const t=(await r.text()).slice(0,4000);
+    const m=t.match(/^[^\S\n]*title[^\S\n]+(\S.{2,78})$/mi)||t.match(/^[^\S\n]*(?:::|rem)[^\S\n]+([A-Za-zÇĞİÖŞÜçğıöşü].{3,78})$/mi);
+    return m?m[1].trim():'';
+  }catch{return''}
+}
 async function importBat(ev){
   const b=ev.currentTarget,t=b.textContent;b.disabled=true;b.textContent='Aranıyor…';
   try{
@@ -570,7 +626,19 @@ async function importBat(ev){
     const files=(await r.json()).filter(f=>f.type==='file'&&isBat(f.name)).map(f=>f.name);
     if(!files.length)throw err('“bat” klasöründe BAT dosyası yok.');
     let info={};try{const f=await apiFile(loc,tok,BAT+'/liste.json');if(f)info=JSON.parse(f.text)}catch{}
-    const items=files.map(n=>{const i=Object.hasOwn(info,n)&&info[n]||{};return{id:uid(),title:String(i.baslik||n).slice(0,150),url:new URL(BAT+'/'+encodeURIComponent(n),location.href.split(/[?#]/)[0]).href,note:String(i.not||'').slice(0,500),icon:'i:komut'}});
+    const base=location.href.split(/[?#]/)[0],urlOfBat=n=>new URL(BAT+'/'+encodeURIComponent(n),base).href;
+    const have=new Set(S.links.sections.flatMap(s=>s.items.map(i=>i.url)));
+    const items=[];
+    for(const n of files){
+      const url=urlOfBat(n),i=Object.hasOwn(info,n)&&info[n]||{};
+      let baslik=i.baslik,not=i.not;
+      /* liste.json'da yoksa, yalnızca yeni (henüz ekli olmayan) dosyalar için otomatik üret */
+      if((baslik==null||not==null)&&!have.has(url)){
+        if(baslik==null)baslik=autoTitle(n);
+        if(not==null)not=await batNote(n);
+      }
+      items.push({id:uid(),title:String(baslik||n).slice(0,150),url,note:String(not||'').slice(0,500),icon:'i:komut'});
+    }
     let added=0;
     const missing=w=>{const have=new Set(w.links.sections.flatMap(s=>s.items.map(i=>i.url)));return items.filter(i=>!have.has(i.url))};
     if(!missing(S).length){toast('Yeni BAT dosyası yok');return}
