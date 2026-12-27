@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nB8YIjWDYqtN/hcRrYJ227bOWk3dDOUE7g3x8WyBKB0='; style-src 'sha256-6qYpNBiDoCmG+ay7c/otAo7GXo0QRdzTpIln7Ltujss='; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xO/uFuWLwDuZLqQTi/pb4oy+zVqZSC7by+mI2yNJw8s='; style-src 'sha256-3NFsy4Z0QpGzeykBGg7lu2JkCQCQAbNHuRSziW2IGyU='; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
@@ -51,7 +51,8 @@ summary{cursor:pointer;color:var(--blue)}
 .bar b{font-size:1.1rem;margin-right:auto;display:flex;align-items:center;gap:.7rem;overflow-wrap:anywhere;min-width:0}
 .bar span{color:#ffffffd9;overflow-wrap:anywhere}
 .bar button{background:none;color:#fff;border-color:#ffffff80}
-.bar button:hover{border-color:#fff}
+.bar button:hover,.bar .go:hover{border-color:#fff}
+.bar .go{display:inline-flex;align-items:center;min-height:42px;padding:.5rem .9rem;border:1px solid #ffffff80;border-radius:4px;color:#fff;text-decoration:none}
 .bar button[aria-current=true]{background:#fff;color:#10303f}
 .bar :focus-visible{outline-color:var(--yel)}
 .page{max-width:70rem;margin:auto;padding:1.75rem 1.25rem 5rem}
@@ -871,6 +872,7 @@ function render(){
   root.replaceChildren(h('header',{class:'bar'},h('div',{class:'in'},h('b',{},h('i',{class:'flag tr','aria-hidden':'true'}),lookOf(S).name),h('span',{},S.name+roleTag),
     S.owner&&nav('links','Linkler'),S.owner&&nav('users','Yöneticiler'),S.owner&&btn('Görünüm',editLook),
     !S.owner&&S.full&&selfInfo()&&btn('Şifremi değiştir',()=>newPass(selfInfo())),
+    h('a',{class:'go',href:'gemiler.html',target:'_blank',rel:'noopener'},'Gemi veri tabanı'),
     btn('Kilitle',()=>lock()))),
     h('main',{class:'page'},view==='users'&&S.owner?usersView():linksView()));
 }
