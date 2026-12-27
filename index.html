@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JdwtqW8GmqzL7FzwaSAxnSGgl+KNeCUpwhzXMtW1/uU='; style-src 'sha256-UQC8mBezTOFVJduX0+YZN0okJLi5aoZqQlTFIAGvi8Y='; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nB8YIjWDYqtN/hcRrYJ227bOWk3dDOUE7g3x8WyBKB0='; style-src 'sha256-6qYpNBiDoCmG+ay7c/otAo7GXo0QRdzTpIln7Ltujss='; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
@@ -106,6 +106,11 @@ legend{font-weight:600;padding:0}
 .withbg .page{margin-top:34vh;margin-bottom:12vh;padding-bottom:2rem;background:var(--fog);border-radius:4px}
 .pick.wide{width:auto;padding:8px 14px}
 input[type=color]{width:5rem;padding:.2rem;cursor:pointer}
+.grip{flex:none;cursor:grab;touch-action:none;color:var(--soft);font-size:1.15rem;line-height:1;letter-spacing:-.15em;padding:.25rem .4rem;user-select:none;-webkit-user-select:none}
+.grip:active{cursor:grabbing}
+.shd .grip{margin-left:-.2rem}
+li.dragging,section.dragging{opacity:.6;background:var(--fog);outline:2px dashed var(--blue);outline-offset:-2px;border-radius:4px}
+section.dragging{outline-color:var(--bar)}
 ul.items{list-style:none;margin:0;padding:0}
 .items li{display:flex;gap:.25rem 1rem;align-items:flex-start;padding:.7rem 0;border-bottom:1px solid var(--line)}
 .items li:first-child{padding-top:0}
@@ -654,6 +659,22 @@ async function importBat(ev){
 const openPref=(()=>{try{const o=JSON.parse(localStorage.getItem(OPENK));return o&&typeof o==='object'?o:{}}catch{return{}}})();
 const isOpen=s=>Object.hasOwn(openPref,s.id)?!!openPref[s.id]:s.items.length<=6;
 function toggleSec(s){openPref[s.id]=!isOpen(s);try{localStorage.setItem(OPENK,JSON.stringify(openPref))}catch{}render()}
+/* Dokunmatik dahil sürükle-bırak sıralama; yalnızca tutma kolundan (handleSel) başlar. */
+function startDrag(e,list,itemSel,handleSel,save){
+  const handle=e.target.closest(handleSel);if(!handle)return;
+  const el=handle.closest(itemSel);if(!el||el.parentNode!==list)return;
+  e.preventDefault();let moved=false;el.classList.add('dragging');
+  const onMove=ev=>{moved=true;
+    const sibs=[...list.children].filter(x=>x!==el&&x.matches&&x.matches(itemSel));
+    const after=sibs.find(s=>{const r=s.getBoundingClientRect();return ev.clientY<r.top+r.height/2});
+    list.insertBefore(el,after||null);
+  };
+  const onUp=()=>{document.removeEventListener('pointermove',onMove);el.classList.remove('dragging');
+    if(moved)save([...list.children].filter(x=>x.matches&&x.matches(itemSel)).map(x=>x.dataset.sortId));};
+  document.addEventListener('pointermove',onMove);document.addEventListener('pointerup',onUp,{once:true});
+}
+const reorder=(arr,ids)=>{const pos=new Map(ids.map((id,i)=>[id,i]));arr.sort((a,b)=>(pos.has(a.id)?pos.get(a.id):1e9)-(pos.has(b.id)?pos.get(b.id):1e9))};
+const grip=cls=>h('span',{class:'grip '+cls,title:'Sürükleyerek sırala','aria-hidden':'true'},'⠿');
 function listEl(){
   const q=query.trim().toLocaleLowerCase('tr'),full=S.full,out=[];
   for(const s of S.links.sections){
@@ -661,15 +682,16 @@ function listEl(){
     const items=s.items.filter(i=>!q||hit||(i.title+' '+i.url+' '+i.note).toLocaleLowerCase('tr').includes(q));
     if(q&&!hit&&!items.length)continue;
     const open=!!q||isOpen(s);
-    out.push(h('section',{class:'sec'},
+    const dragLinks=full&&!q?e=>startDrag(e,e.currentTarget,'li[data-sort-id]','.lgrip',ids=>commit(w=>reorder(secOf(w,s.id).items,ids),{log:'Linkler sıralandı: '+s.name}).then(render).catch(x=>{if(x.gone)return lock(x.message);toast(say(x));render()})):null;
+    out.push(h('section',{class:'sec','data-sort-id':s.id},
       h('header',{class:'shd',role:'button',tabindex:'0','aria-expanded':String(open),
-        onclick:e=>{if(!e.target.closest('button'))toggleSec(s)},
+        onclick:e=>{if(!e.target.closest('button,.grip'))toggleSec(s)},
         onkeydown:e=>{if((e.key==='Enter'||e.key===' ')&&e.target===e.currentTarget){e.preventDefault();toggleSec(s)}}},
-        h('span',{class:'caret'+(open?' o':''),'aria-hidden':'true'}),iconEl(secIcon(s)),h('h2',{},s.name),h('span',{class:'cnt'},String(s.items.length)),
-        full&&h('div',{class:'row'},btn('Link ekle',()=>editLink(s),'text'),btn('Düzenle',()=>editSection(s),'text'),
+        full&&!q&&grip('sgrip'),h('span',{class:'caret'+(open?' o':''),'aria-hidden':'true'}),iconEl(secIcon(s)),h('h2',{},s.name),h('span',{class:'cnt'},String(s.items.length)),
+        full&&h('div',{class:'row'},btn('Link ekle',()=>editLink(s),'text'),s.items.length>1&&btn('A-Z',async()=>{try{await commit(w=>{secOf(w,s.id).items.sort((a,b)=>a.title.localeCompare(b.title,'tr'))},{log:'A-Z sıralandı: '+s.name});render();toast('A-Z sıralandı')}catch(e){if(e.gone)return lock(e.message);toast(say(e))}},'text'),btn('Düzenle',()=>editSection(s),'text'),
           btn('Sil',()=>ask('“'+s.name+'” silinsin mi?',s.items.length?'Bölümdeki '+s.items.length+' link de silinir.':'Bölüm boş.','Bölümü sil',async()=>{await commit(w=>{w.links.sections=w.links.sections.filter(x=>x.id!==s.id)},{log:'Bölüm silindi: '+s.name});toast('Bölüm silindi')}),'text red'))),
-      h('ul',{class:'items',hidden:!open},items.length?items.map(i=>{const ic=iconEl(String(i.icon||''));return h('li',{},
-        h('div',{class:ic&&'has'},ic,h('div',{},safeUrl(i.url)?h('a',{href:safeUrl(i.url),download:isBat(i.url)&&i.url.startsWith(location.origin+'/')?decodeURIComponent(i.url.split('/').pop()):null,target:'_blank',rel:'noopener noreferrer',onauxclick:()=>logAccess(S,i.title),onclick:()=>logAccess(S,i.title)},i.title):i.title,h('p',{},i.note||new URL(i.url).hostname))),
+      h('ul',{class:'items',hidden:!open,onpointerdown:dragLinks},items.length?items.map(i=>{const ic=iconEl(String(i.icon||''));return h('li',{'data-sort-id':i.id},
+        full&&!q&&grip('lgrip'),h('div',{class:ic&&'has'},ic,h('div',{},safeUrl(i.url)?h('a',{href:safeUrl(i.url),download:isBat(i.url)&&i.url.startsWith(location.origin+'/')?decodeURIComponent(i.url.split('/').pop()):null,target:'_blank',rel:'noopener noreferrer',onauxclick:()=>logAccess(S,i.title),onclick:()=>logAccess(S,i.title)},i.title):i.title,h('p',{},i.note||new URL(i.url).hostname))),
         full&&h('div',{class:'act'},btn('Düzenle',()=>editLink(s,i),'text'),btn('Sil',()=>ask('“'+i.title+'” silinsin mi?','Link listeden kaldırılır.','Linki sil',async()=>{await commit(w=>{for(const x of w.links.sections)x.items=x.items.filter(z=>z.id!==i.id)},{log:'Link silindi: '+i.title});toast('Link silindi')}),'text red')))})
         :h('li',{class:'empty'},h('div',{},'Bu bölümde henüz link yok.')))));
   }
@@ -677,7 +699,8 @@ function listEl(){
   return out;
 }
 function linksView(){
-  const box=h('div',{},listEl());
+  const dragSecs=S.full?e=>startDrag(e,e.currentTarget,'section[data-sort-id]','.sgrip',ids=>commit(w=>reorder(w.links.sections,ids),{log:'Bölümler sıralandı'}).then(render).catch(x=>{if(x.gone)return lock(x.message);toast(say(x));render()})):null;
+  const box=h('div',{onpointerdown:dragSecs},listEl());
   return[h('div',{class:'tools'},h('input',{type:'search',placeholder:'Linklerde ara','aria-label':'Linklerde ara',value:query,oninput:e=>{query=e.target.value;box.replaceChildren(...listEl())}}),S.full&&btn('BAT dosyalarını al',importBat),S.full&&btn('Bölüm ekle',()=>editSection(),'main')),box];
 }
 
