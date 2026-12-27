@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9Xfz+C3Cqk8K8CU4L4xYjS0m6rwCjYuRII8ryQ55+dA='; style-src 'unsafe-inline'; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E+0dtJVqIG4oJwI2Os0CHtmiYfWEMrJMbd8AE6/aGRc='; style-src 'unsafe-inline'; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -122,7 +122,7 @@ tbody tr:hover{background:var(--panel)}
 <div id="sum" hidden>
 <div class="row" style="margin-bottom:12px">
 <label><span>Gruplama</span><select id="grp"><option value="cat">Kategori</option><option value="type">Gemi tipi</option><option value="flag">Bayrak</option><option value="year">Yapım dönemi (5 yıl)</option><option value="builder">Tersane</option></select></label>
-<label><span>Değer</span><select id="mea"><option value="n">Gemi sayısı</option><option value="gt">Toplam GT</option><option value="dwt">Toplam DWT</option><option value="loa">Ortanca LOA (m)</option></select></label>
+<label><span>Değer</span><select id="mea"><option value="n">Gemi sayısı</option><option value="gt">Toplam GT</option><option value="dwt">Toplam DWT</option><option value="teu">Toplam TEU (tahminler dahil)</option><option value="loa">Ortanca LOA (m)</option></select></label>
 </div>
 <div id="sumrows"></div>
 <p id="sumnote" style="margin-top:10px;color:var(--soft)"></p>
@@ -149,6 +149,7 @@ tbody tr:hover{background:var(--panel)}
 <h2>Bu veri neyi kapsar?</h2>
 <p>Liste, dünyadaki bütün gemileri içermez ve faal gemi envanteri değildir; eski kayıtlar da vardır. Bayrak, ad ve MMSI zamanla değişmiş olabilir. Makine gücü ve derinlik bilgisi kaynakta yoktur. Resmî bir işte kullanmadan önce kaydı Equasis veya klas kuruluşundan doğrulayın.</p>
 <p id="cover"></p>
+<p>TEU: 118 konteyner gemisinde Wikipedia’daki <a href="https://en.wikipedia.org/wiki/List_of_largest_container_ships">liste</a> ve sınıf sayfalarından alınan azami kapasite yazar. ≈ işaretli 4.944 değer tahmindir ve <a href="https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-b1426f1b-1344-4913-a935-770e25f697d5/c/2018_Volume_1_Issue_1_pp._247-257.pdf">GT = 11,049 × TEU − 1.097,4</a> formülünden hesaplanmıştır (2005–2015 yapımı gemiler, R² = 0,993). Gerçek değeri bilinen 118 gemide tahminin ortanca sapması %10, en büyük sapması %20’dir; çok büyük gemilerde tahmin genellikle düşük kalır.</p>
 <p>Kaynak: Kim, Hyoungchul (2026), <a href="https://github.com/hchulkim/vessels">Vessels: Vessel Identifiers and Characteristics</a>, 1 Ekim 2026 sürümü, <a href="gemiler-LISANS.txt">GPL-2.0</a>. Derlemenin dayandığı kaynaklar: EU MRV, INTERTANKO, MarineVessels, IMO-Vessel-Codes, Wikidata, NOAA AIS, Global Fishing Watch. Kategoriler, Türkçe bayrak adları ve ölçü ayıklaması bu uygulama için eklendi. LOA ve genişlik birimi kaynakta doğrulanmamıştır; NOAA kayıtlarıyla karşılaştırıldığında metreyle uyumludur.</p>
 </footer>
 </div>
@@ -377,6 +378,7 @@ const F=[
 {k:'gt',t:'GT',n:1,a:'gt grt grosston grosstonnage groston grostonaj grosstonaj'},
 {k:'nt',t:'NT',n:1,a:'nt nrt netton nettonnage nettonaj'},
 {k:'dwt',t:'DWT',n:1,a:'dwt deadweight dedveyt dwtton deadweighttonnage'},
+{k:'teu',t:'TEU',n:1,a:'teu teukapasitesi teucapacity capacityteu nominalteu maxteu konteynerkapasitesi'},
 {k:'loa',t:'LOA (m)',n:1,a:'loa loam boy boym tamboy length lengthm lengthoverall uzunluk'},
 {k:'beam',t:'Genişlik (m)',n:1,a:'genislik genislikm en beam beamm breadth width'},
 {k:'draught',t:'Draft (m)',n:1,a:'draft draftm draught draughtm sucekimi maxdraught'},
@@ -405,10 +407,10 @@ const K=[
 ['Yat ve gezi teknesi',50,[[20,8,54,7],[30,4,32,4]]],
 ['Belirsiz',81,[]]];
 const boat=([,l,b,o=[]])=>`<svg aria-hidden="true" viewBox="0 0 100 26" style="width:${l/2.64}%"><g fill="#fff">${b.map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`).join('')}${o.map(x=>`<circle cx="${x}" cy="13" r="7.5"/>`).join('')}<path d="M1 15H98L94 21H3z"/></g><path fill="#ff7b6b" d="M3 21H94L91 26H6z"/></svg>`;
-const R=['year','gt','nt','dwt','loa','beam','draught'];
-const D0={q:'',cats:[],type:'',flag:'',rng:{},mine:false,full:false,sort:'gt',dir:-1,cols:['name','imo','cat','type','flag','year','gt','dwt','loa'],grp:'cat',mea:'n',view:'list',page:0};
+const R=['year','gt','nt','dwt','teu','loa','beam','draught'];
+const D0={q:'',cats:[],type:'',flag:'',rng:{},mine:false,full:false,sort:'gt',dir:-1,cols:['name','imo','cat','type','flag','year','gt','dwt','teu','loa'],grp:'cat',mea:'n',view:'list',page:0};
 const LSG='gemi-vt:'+location.pathname;let U={...D0},base=new Map(),mine=new Map(),all=[],hit=[],ready=false;
-try{U={...U,...JSON.parse(localStorage.getItem(LSG)||'{}'),page:0}}catch(e){}
+try{U={...U,...JSON.parse(localStorage.getItem(LSG)||'{}'),page:0};if(!U.teu){U.teu=1;if(!U.cols.includes('teu'))U.cols=U.cols.concat('teu')}}catch(e){}
 const keep=()=>{try{localStorage.setItem(LSG,JSON.stringify({...U,q:''}))}catch(e){}};
 let mt;const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,6000)};
 
@@ -420,7 +422,7 @@ function parse(t){const o=[],L=t.split(/\r?\n/),H=L[0].split(',');
  return o}
 const hay=r=>r._h=norm([r.name,r.imo,r.mmsi,r.call,r.builder].join('|'));
 function merge(){const m=new Map(base);
- for(const [id,p] of mine){const b=base.get(id),r={...b,id};for(const k in p.f)r[k]=p.f[k];if(p.f.flag)r.fsrc='';r.cat=r.cat||'Belirsiz';r.x=p.x||{};r.my=p.src||'Elle girildi';hay(r);m.set(id,r)}
+ for(const [id,p] of mine){const b=base.get(id),r={...b,id};for(const k in p.f)r[k]=p.f[k];if(p.f.flag)r.fsrc='';if('teu' in p.f)r.tsrc='';r.cat=r.cat||'Belirsiz';r.x=p.x||{};r.my=p.src||'Elle girildi';hay(r);m.set(id,r)}
  all=[...m.values()]}
 function opts(el,k,lab){const c=new Map();for(const r of all)if(r[k]&&(k!=='type'||!U.cats.length||U.cats.includes(r.cat)))c.set(r[k],(c.get(r[k])||0)+1);
  if(U[k]&&!c.has(U[k]))c.set(U[k],0);
@@ -433,11 +435,11 @@ function run(){if(!ready)return;
  hit.sort((a,b)=>{const x=a[k],y=b[k];if(x==null||x==='')return y==null||y===''?0:1;if(y==null||y==='')return -1;return d*(FK[k].n?x-y:tr?tr(x,y):x<y?-1:x>y?1:0)});
  for(const b of $('fleet').children){b.setAttribute('aria-pressed',U.cats.includes(b.dataset.c));b.querySelector('span').textContent=N(cc[b.dataset.c]||0)+' gemi'}
  $('count').textContent=N(hit.length)+' gemi';
- const g=hit.reduce((s,r)=>s+(r.gt||0),0),gn=hit.reduce((s,r)=>s+(r.gt?1:0),0);
- $('sub').textContent=hit.length?`Toplam ${N(Math.round(g))} GT (GT bilgisi olan ${N(gn)} gemi)`:'';
+ const g=hit.reduce((s,r)=>s+(r.gt||0),0),gn=hit.reduce((s,r)=>s+(r.gt?1:0),0),tt=U.cats.length===1&&U.cats[0]==='Konteyner gemisi'?hit.reduce((s,r)=>s+(r.teu||0),0):0;
+ $('sub').textContent=hit.length?`Toplam ${N(Math.round(g))} GT (GT bilgisi olan ${N(gn)} gemi)`+(tt?`, ${N(tt)} TEU. ≈ işaretli TEU değerleri GT'den tahmindir.`:''):'';
  $('exx').disabled=$('exc').disabled=!hit.length;keep();show()}
 function show(){const l=U.view==='list';$('list').hidden=!l;$('sum').hidden=l;$('vlist').classList.toggle('on',l);$('vsum').classList.toggle('on',!l);l?table():summary()}
-const cell=(r,f)=>{const v=r[f.k];return v==null||v===''?'':f.n&&!f.plain?N(v):esc(v)};
+const cell=(r,f)=>{const v=r[f.k];return v==null||v===''?'':f.n&&!f.plain?(f.k==='teu'&&r.tsrc?'≈ ':'')+N(v):esc(v)};
 function table(){const P=50,pp=Math.max(1,Math.ceil(hit.length/P));U.page=Math.min(U.page,pp-1);const c=F.filter(f=>f.k==='name'||U.cols.includes(f.k));
  $('th').innerHTML='<tr>'+c.map(f=>`<th scope="col" class="${f.n?'n ':''}${f.k==='name'?'nm':''}" aria-sort="${U.sort===f.k?(U.dir>0?'ascending':'descending'):'none'}"><button data-s="${f.k}">${f.t}${U.sort===f.k?(U.dir>0?' ▲':' ▼'):''}</button></th>`).join('')+'</tr>';
  $('tb').innerHTML=hit.slice(U.page*P,U.page*P+P).map(r=>'<tr>'+c.map(f=>f.k==='name'?`<td class="nm"><button data-id="${esc(r.id)}">${esc(r.name||'Adı kayıtlı değil')}</button></td>`:`<td class="${f.n?'n':''}">${cell(r,f)}</td>`).join('')+'</tr>').join('');
@@ -471,12 +473,12 @@ $('grp').onchange=e=>{U.grp=e.target.value;keep();summary()};$('mea').onchange=e
 $('sumrows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.g,g=U.grp;if(g==='cat')U.cats=[v];else if(g==='year')U.rng.year=[v,String(+v+4)];else if(g==='builder')U.q=v;else U[g]=v;U.view='list';sync();go()};
 
 // Kart, düzenleme
-const SN={E:'EU MRV',I:'INTERTANKO',M:'MarineVessels',V:'IMO-Vessel-Codes',W:'Wikidata',N:'NOAA AIS'},dlg=$('dlg');
+const SN={E:'EU MRV',I:'INTERTANKO',M:'MarineVessels',V:'IMO-Vessel-Codes',W:'Wikidata',N:'NOAA AIS',P:'Wikipedia (TEU)'},dlg=$('dlg');
 const get=id=>all.find(r=>r.id===id);
 function card(id){const r=get(id);if(!r)return;const y=new Date().getFullYear();
  const it=F.filter(f=>f.k!=='name').map(f=>[f.t,cell(r,f)+(f.k==='year'&&r.year&&r.year<=y?` (${y-r.year} yaş)`:'')]).concat(Object.entries(r.x||{}).map(([k,v])=>[esc(k),esc(v)]));
  dlg.innerHTML=`<div class="dh"><h2>${esc(r.name||'Adı kayıtlı değil')}</h2><p>${esc([r.type||r.cat,r.flag].filter(Boolean).join(', '))}</p></div><div class="dc"><dl>${it.map(([a,b])=>`<div><dt>${a}</dt><dd class="${b?'':'no'}">${b||'Kayıt yok'}</dd></div>`).join('')}</dl>
- <p class="note">Kaynak: ${esc([r.my,...[...(r.src||'')].map(c=>SN[c])].filter(Boolean).join(', '))}.${r.fsrc?' Bayrak, MMSI numarasının ülke kodundan çıkarıldı.':''}${r.conf?' Kaynaklar arasında farklı değerler var; doğrulayın.':''}</p>
+ <p class="note">Kaynak: ${esc([r.my,...[...(r.src||'')].map(c=>SN[c])].filter(Boolean).join(', '))}.${r.fsrc?' Bayrak, MMSI numarasının ülke kodundan çıkarıldı.':''}${r.tsrc?' TEU, GT değerinden hesaplanan bir tahmindir; gerçek değeri biliyorsanız düzenleyin.':''}${r.conf?' Kaynaklar arasında farklı değerler var; doğrulayın.':''}</p>
  <div class="row">${S.full?'<button class="b main" data-a="edit">Düzenle</button>':''}${/^\d{7}$/.test(r.imo||'')?`<a class="b" style="display:inline-flex;align-items:center;text-decoration:none" href="https://www.vesselfinder.com/vessels/details/${r.imo}">VesselFinder’da aç</a>`:''}${r.my&&S.full?`<button class="b" data-a="del">${base.has(id)?'Değişikliğimi geri al':'Gemiyi sil'}</button>`:''}<button class="b" data-a="x">Kapat</button></div></div>`;
  dlg.dataset.id=id;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function form(id,vals){const r=vals||(id?get(id):{})||{};
@@ -536,21 +538,21 @@ async function doImport(b){if(!ready)return ferr('Gemi listesi henüz yükleniyo
   if(!f.imo&&!f.name){skip++;continue}if(f.imo&&!okImo(f.imo))bad++;
   if(f.type&&!f.cat){const t=norm(f.type),s=all.find(q=>q.type&&norm(q.type)===t);if(s){f.cat=s.cat;f.type=s.type}}
   const id=f.imo||'k-'+key(f.name).slice(0,60)+(f.year||'');if(!f.imo&&!key(f.name)){skip++;continue}
-  const o=base.get(id);if(o){for(const k in f)if(o[k]!=null&&o[k]!==''&&!(k==='cat'&&o.cat==='Belirsiz')){if(k!=='imo'&&k!=='cat'&&norm(o[k])!==norm(f[k]))x[FK[k].t+' (dosyada)']=String(f[k]);delete f[k]}upd++}else{mine.has(id)?upd++:neu++}
+  const o=base.get(id);if(o){for(const k in f)if(o[k]!=null&&o[k]!==''&&!(k==='teu'&&o.tsrc)&&!(k==='cat'&&o.cat==='Belirsiz')){if(k!=='imo'&&k!=='cat'&&norm(o[k])!==norm(f[k]))x[FK[k].t+' (dosyada)']=String(f[k]);delete f[k]}upd++}else{mine.has(id)?upd++:neu++}
   const j=jobs.get(id);jobs.set(id,j?[{...j[0],...f},{...j[1],...x}]:[f,x])}
  b.textContent='Kaydediliyor…';
  try{await gemiSave(m=>{for(const [id,[f,x]] of jobs)upsert(m,id,f,x,imp.file)},'Excel eklendi: '+imp.file+' ('+jobs.size+' gemi)')}catch(e){b.disabled=false;b.textContent='Yeniden dene';return ferr(hata(e))}
  dlg.close();merge();Object.assign(U,{q:'',cats:[],type:'',flag:'',rng:{},full:false,mine:true,view:'list'});sync();go();
  say(`${N(neu)} yeni gemi eklendi, ${N(upd)} gemi güncellendi.${skip?` ${N(skip)} satır ad ve IMO olmadığı için atlandı.`:''}${bad?` ${N(bad)} IMO numarası kontrol hanesini tutmuyor.`:''}`)}
 async function out(kind){
- const xs=[...new Set(hit.flatMap(r=>r.x?Object.keys(r.x):[]))],H=[...F.map(f=>f.t),...xs],A=[H,...hit.map(r=>[...F.map(f=>r[f.k]??''),...xs.map(k=>r.x?.[k]??'')])];
+ const xs=[...new Set(hit.flatMap(r=>r.x?Object.keys(r.x):[]))],H=[...F.map(f=>f.t),'TEU niteliği',...xs],A=[H,...hit.map(r=>[...F.map(f=>r[f.k]??''),r.teu?r.tsrc?'Tahmin (GT)':'Kayıtlı değer':'',...xs.map(k=>r.x?.[k]??'')])];
  try{let data;if(kind==='xlsx'){say('Excel hazırlanıyor…');
    data=new Blob([await excel({sheets:[['Gemiler',A],['Kaynak',[['Kaynak','Kim, Hyoungchul (2026). Vessels: Vessel Identifiers and Characteristics. 1 Ekim 2026 sürümü, GPL-2.0. https://github.com/hchulkim/vessels'],['Uyarı','Faal gemi envanteri değildir; bilgiler güncel olmayabilir. LOA ve genişlik birimi kaynakta doğrulanmamıştır.']]]]})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
   else data=new Blob(['\ufeff'+A.map(r=>r.map(v=>{v=typeof v==='number'?String(v).replace('.',','):String(v);if(/^[=+@-]/.test(v))v="'"+v;return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n')],{type:'text/csv'});
   const u=URL.createObjectURL(data);h('a',{href:u,download:'gemiler.'+kind}).click();setTimeout(()=>URL.revokeObjectURL(u),6e4);logAction(S,'Liste indirildi: '+hit.length+' gemi');$('msg').hidden=true}catch(e){say('Dosya hazırlanamadı. Liste çok büyükse filtreyle daraltıp yeniden deneyin.')}}
 $('exx').onclick=()=>out('xlsx');$('exc').onclick=()=>out('csv');
 
-async function listeyiYukle(){try{const r=await fetch('gemiler.csv.gz');if(!r.ok)throw 0;const rd=r.body.getReader(),b=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;b.push(value);n+=value.length;$('count').textContent=`Yükleniyor, %${Math.min(99,Math.round(n/2026708*100))}`}
+async function listeyiYukle(){try{const r=await fetch('gemiler.csv.gz?v=2');if(!r.ok)throw 0;const rd=r.body.getReader(),b=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;b.push(value);n+=value.length;$('count').textContent=`Yükleniyor, %${Math.min(99,Math.round(n/2047867*100))}`}
   const L=parse(td.decode(await pack(new Blob(b),new DecompressionStream('gzip'))));for(const r of L)base.set(r.id,r);ready=true;merge();
   $('lead').textContent=`${N(base.size)} geminin kimlik, tonaj, ölçü ve yapım bilgileri. Kategori seçmek için bir gemiye dokunun; siluetler ortanca LOA'ya göre ölçeklidir.`;
   const pc=k=>'%'+Math.round(L.filter(r=>r[k]!=null).length/L.length*100);
