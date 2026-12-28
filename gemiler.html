@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wP0Ngjead/FIBsb/Uqspu0qkaXw3ED5Kuvkgf/fFHFA='; style-src 'unsafe-inline'; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+mPNBfFNkaX2RZcEyBZxdwyNJrmS6o2qX4h4KZv1ZuY='; style-src 'unsafe-inline'; connect-src 'self' https://api.github.com https://*.workers.dev; img-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -15,7 +15,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Segoe UI",system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
 h2{font-size:28px}p{margin:0}a{color:var(--act)}
-.band{padding-inline:max(16px,calc((100vw - 1240px)/2))}
+.band{padding-inline:clamp(16px,2vw,40px)}
 button,select,input{font:inherit;font-size:16px;color:inherit}
 input,select{height:44px;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:0 10px}
 .b{min-height:44px;padding:0 16px;border:1px solid var(--act);background:none;color:var(--act);border-radius:4px;font-weight:600;cursor:pointer}
@@ -50,6 +50,8 @@ input,select{height:44px;width:100%;border:1px solid var(--line);background:var(
 #fleet b{font-weight:600;font-size:15px}#fleet span{color:#cfe3e3;font-size:14px;font-variant-numeric:tabular-nums}
 #fleet button:focus-visible{outline-color:#fff}
 .boot{height:14px;background:#b8281d}
+@media(min-width:1240px){#fleet{grid-template-columns:repeat(8,1fr)}}
+@media(min-width:1600px){#fleet{grid-template-columns:repeat(15,1fr)}}
 @media(max-width:600px){#fleet{display:flex;overflow-x:auto}#fleet button{flex:0 0 150px}}
 </style>
 <header class="top">
@@ -95,7 +97,7 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
 th{text-align:start;white-space:nowrap;border-bottom:2px solid var(--ink);padding:0}
 th button{background:none;border:0;font-weight:600;font-size:14px;min-height:44px;padding:0 10px;cursor:pointer;width:100%;text-align:inherit;white-space:nowrap}
 td{padding:4px 10px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
-.n{text-align:end}.nm button{background:none;border:0;color:var(--act);font-weight:600;min-height:36px;padding:0;cursor:pointer;text-align:start}
+.n{text-align:end}td.nm button{background:none;border:0;color:var(--act);font-weight:600;min-height:36px;padding:0;cursor:pointer;text-align:start}
 tbody tr:hover{background:var(--panel)}
 .nm{position:sticky;left:0;background:var(--bg)}
 @media(max-width:600px){td.nm{max-width:38vw;white-space:normal}}
@@ -139,7 +141,7 @@ tbody tr:hover{background:var(--panel)}
 </style>
 <section class="own band" id="own">
 <div class="two">
-<div><h2>Excel dosyanızı ekleyin</h2><p>Sütun adları otomatik eşleştirilir, siz onaylarsınız. IMO numarası aynı olan gemi yeni satır açmaz, boş alanları tamamlanır. Tanınmayan sütunlar da geminin kartında saklanır.</p>
+<div><h2>Excel dosyanızı ekleyin</h2><p>Sütun adları otomatik eşleştirilir, siz onaylarsınız. IMO numarası aynı olan gemi yeni satır açmaz; bilgileri dosyanızla tamamlanır. Tanınmayan sütunlar da geminin kartında saklanır.</p>
 <span class="b main file">Excel veya CSV seç<input type="file" id="file" accept=".xlsx,.xls,.csv" aria-label="Excel veya CSV seç"></span></div>
 <div><h2>Tek gemi ekleyin</h2><p>Listede olmayan bir gemiyi elle girin. Var olan bir geminin bilgisini düzeltmek için adına dokunup düzenleyin. Eklemeleriniz GitHub deposuna şifreli kaydedilir; girişi olan herkes görür.</p>
 <button class="b main" id="add">Yeni gemi</button></div>
@@ -147,7 +149,7 @@ tbody tr:hover{background:var(--panel)}
 </section>
 <footer class="src band">
 <h2>Bu veri neyi kapsar?</h2>
-<p>Liste, dünyadaki bütün gemileri içermez ve faal gemi envanteri değildir; eski kayıtlar da vardır. Bayrak, ad ve MMSI zamanla değişmiş olabilir. Makine gücü ve derinlik bilgisi kaynakta yoktur. Resmî bir işte kullanmadan önce kaydı Equasis veya klas kuruluşundan doğrulayın.</p>
+<p>Liste, dünyadaki bütün gemileri içermez ve faal gemi envanteri değildir; eski kayıtlar da vardır. Bayrak, ad ve MMSI zamanla değişmiş olabilir. LBP, derinlik, hava draftı, hız, makine gücü (kW) ve şerit kapasitesi hazır listede yoktur; yalnızca sizin eklediğiniz dosyalardan gelir. Resmî bir işte kullanmadan önce kaydı Equasis veya klas kuruluşundan doğrulayın.</p>
 <p id="cover"></p>
 <p>TEU: 118 konteyner gemisinde Wikipedia’daki <a href="https://en.wikipedia.org/wiki/List_of_largest_container_ships">liste</a> ve sınıf sayfalarından alınan azami kapasite yazar. ≈ işaretli 5.190 değer tahmindir ve <a href="https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-b1426f1b-1344-4913-a935-770e25f697d5/c/2018_Volume_1_Issue_1_pp._247-257.pdf">GT = 11,049 × TEU − 1.097,4</a> formülünden hesaplanmıştır (2005–2015 yapımı gemiler, R² = 0,993). Gerçek değeri bilinen 118 gemide tahminin ortanca sapması %10, en büyük sapması %20’dir; çok büyük gemilerde tahmin genellikle düşük kalır.</p>
 <p>Kaynak: Kim, Hyoungchul (2026), <a href="https://github.com/hchulkim/vessels">Vessels: Vessel Identifiers and Characteristics</a>, 1 Ekim 2026 sürümü, <a href="gemiler-LISANS.txt">GPL-2.0</a>. Derlemenin dayandığı kaynaklar: EU MRV, INTERTANKO, MarineVessels, IMO-Vessel-Codes, Wikidata, NOAA AIS, Global Fishing Watch. Kategoriler, Türkçe bayrak adları ve ölçü ayıklaması bu uygulama için eklendi. 5.241 geminin boş alanları Wikidata (CC0, <a href="https://github.com/kevin-brown/vessel-fleets">vessel-fleets</a> derlemesi) ve <a href="https://github.com/TheMurusTeam/dsc_db">dsc_db</a> (LGPL-2.1) verileriyle tamamlandı; dolu alanlar değiştirilmedi. LOA ve genişlik birimi kaynakta doğrulanmamıştır; NOAA kayıtlarıyla karşılaştırıldığında metreyle uyumludur.</p>
@@ -374,14 +376,20 @@ const F=[
 {k:'cat',t:'Kategori',a:'kategori category'},
 {k:'type',t:'Gemi tipi',a:'gemitipi tip tipi type shiptype vesseltype gemituru tur turu'},
 {k:'flag',t:'Bayrak',a:'bayrak flag flagstate bayragi bayrakdevleti'},
-{k:'year',t:'Yapım yılı',n:1,plain:1,a:'yapimyili insayili yil built yearbuilt buildyear yearofbuild insatarihi year'},
-{k:'gt',t:'GT',n:1,a:'gt grt grosston grosstonnage groston grostonaj grosstonaj'},
-{k:'nt',t:'NT',n:1,a:'nt nrt netton nettonnage nettonaj'},
-{k:'dwt',t:'DWT',n:1,a:'dwt deadweight dedveyt dwtton deadweighttonnage'},
-{k:'teu',t:'TEU',n:1,a:'teu teukapasitesi teucapacity capacityteu nominalteu maxteu konteynerkapasitesi'},
+{k:'year',t:'Yapım yılı',n:1,plain:1,a:'yapimyili builtdate insayili yil built yearbuilt buildyear yearofbuild insatarihi year'},
+{k:'gt',t:'GT',n:1,a:'gt grt grtmt gtmt grosston grosstonnage groston grostonaj grosstonaj'},
+{k:'nt',t:'NT',n:1,a:'nt nrt nrtmt ntmt netton nettonnage nettonaj'},
+{k:'dwt',t:'DWT',n:1,a:'dwt deadweight deadweightmt dedveyt dwtton deadweighttonnage'},
+{k:'teu',t:'TEU',n:1,a:'teu teucont teukapasitesi teucapacity capacityteu nominalteu maxteu konteynerkapasitesi'},
 {k:'loa',t:'LOA (m)',n:1,a:'loa loam boy boym tamboy length lengthm lengthoverall uzunluk'},
-{k:'beam',t:'Genişlik (m)',n:1,a:'genislik genislikm en beam beamm breadth width'},
-{k:'draught',t:'Draft (m)',n:1,a:'draft draftm draught draughtm sucekimi maxdraught'},
+{k:'lbp',t:'LBP (m)',n:1,a:'lbp lbpm lpp lppm dikeylerarasi'},
+{k:'beam',t:'Genişlik (m)',n:1,a:'breathbeamm breadthbeamm genislik genislikm en beam beamm breadth width'},
+{k:'depth',t:'Derinlik (m)',n:1,a:'derinlik derinlikm depth depthm mouldeddepth'},
+{k:'draught',t:'Draft (m)',n:1,a:'draftsummerm draft draftm draught draughtm sucekimi maxdraught'},
+{k:'air',t:'Hava draftı (m)',n:1,a:'havadrafti havadraftim airdraft airdraftm airdraftheightlm'},
+{k:'speed',t:'Hız (kn)',n:1,a:'hiz hizkn speed speedkts speedkn servishizi'},
+{k:'kw',t:'Ana makine (kW)',n:1,a:'anamakinekw makinegucu makinegucukw mainenginekw enginekw powerkw kw guckw'},
+{k:'lane',t:'Şerit kapasitesi (m)',n:1,a:'seritkapasitesi seritkapasitesim linecapacityroro lanemeters lanemetres'},
 {k:'builder',t:'Tersane',a:'tersane builder shipyard yard insaeden shipbuilder'},
 {k:'place',t:'Yapım yeri',a:'yapimyeri insayeri buildlocation placeofbuild'},
 {k:'engine',t:'Ana makine',a:'makine anamakine engine mainengine anamakina motor'},
@@ -407,7 +415,7 @@ const K=[
 ['Yat ve gezi teknesi',50,[[20,8,54,7],[30,4,32,4]]],
 ['Belirsiz',81,[]]];
 const boat=([,l,b,o=[]])=>`<svg aria-hidden="true" viewBox="0 0 100 26" style="width:${l/2.64}%"><g fill="#fff">${b.map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`).join('')}${o.map(x=>`<circle cx="${x}" cy="13" r="7.5"/>`).join('')}<path d="M1 15H98L94 21H3z"/></g><path fill="#ff7b6b" d="M3 21H94L91 26H6z"/></svg>`;
-const R=['year','gt','nt','dwt','teu','loa','beam','draught'];
+const R=['year','gt','nt','dwt','teu','loa','lbp','beam','depth','draught','speed','kw'];
 const D0={q:'',cats:[],type:'',flag:'',rng:{},mine:false,full:false,sort:'gt',dir:-1,cols:['name','imo','cat','type','flag','year','gt','dwt','teu','loa'],grp:'cat',mea:'n',view:'list',page:0};
 const LSG='gemi-vt:'+location.pathname;let U={...D0},base=new Map(),mine=new Map(),all=[],hit=[],ready=false;
 try{U={...U,...JSON.parse(localStorage.getItem(LSG)||'{}'),page:0};if(!U.teu){U.teu=1;if(!U.cols.includes('teu'))U.cols=U.cols.concat('teu')}}catch(e){}
@@ -420,9 +428,9 @@ function parse(t){const o=[],L=t.split(/\r?\n/),H=L[0].split(',');
   const r={id:c[0]};for(let j=0;j<H.length;j++){const k=H[j],v=c[j];if(v)r[k]=FK[k]?.n?+v:v}
   r.cat=r.cat||'Belirsiz';hay(r);o.push(r)}
  return o}
-const hay=r=>r._h=norm([r.name,r.imo,r.mmsi,r.call,r.builder].join('|'));
+const hay=r=>r._h=norm([r.name,r.imo,r.mmsi,r.call,r.builder,...Object.values(r.x||{})].join('|'));
 function merge(){const m=new Map(base);
- for(const [id,p] of mine){const b=base.get(id),r={...b,id};for(const k in p.f)r[k]=p.f[k];if(p.f.flag)r.fsrc='';if('teu' in p.f)r.tsrc='';r.cat=r.cat||'Belirsiz';r.x=p.x||{};r.my=p.src||'Elle girildi';hay(r);m.set(id,r)}
+ for(const [id,p] of mine){const b=base.get(id),r={...b,id};for(const k in p.f)r[k]=p.f[k];if(p.f.flag)r.fsrc='';if('teu' in p.f)r.tsrc='';r.cat=r.cat||'Belirsiz';r.x=p.x||{};r.my=p.src||'Elle girildi';r.gl=b?F.filter(f=>f.k in p.f&&b[f.k]!=null&&b[f.k]!==''&&!(f.k==='teu'&&b.tsrc)&&norm(b[f.k])!==norm(p.f[f.k])).map(f=>f.t+': '+(f.n&&!f.plain?N(b[f.k]):b[f.k])):[];hay(r);m.set(id,r)}
  all=[...m.values()]}
 function opts(el,k,lab){const c=new Map();for(const r of all)if(r[k]&&(k!=='type'||!U.cats.length||U.cats.includes(r.cat)))c.set(r[k],(c.get(r[k])||0)+1);
  if(U[k]&&!c.has(U[k]))c.set(U[k],0);
@@ -478,7 +486,7 @@ const get=id=>all.find(r=>r.id===id);
 function card(id){const r=get(id);if(!r)return;const y=new Date().getFullYear();
  const it=F.filter(f=>f.k!=='name').map(f=>[f.t,cell(r,f)+(f.k==='year'&&r.year&&r.year<=y?` (${y-r.year} yaş)`:'')]).concat(Object.entries(r.x||{}).map(([k,v])=>[esc(k),esc(v)]));
  dlg.innerHTML=`<div class="dh"><h2>${esc(r.name||'Adı kayıtlı değil')}</h2><p>${esc([r.type||r.cat,r.flag].filter(Boolean).join(', '))}</p></div><div class="dc"><dl>${it.map(([a,b])=>`<div><dt>${a}</dt><dd class="${b?'':'no'}">${b||'Kayıt yok'}</dd></div>`).join('')}</dl>
- <p class="note">Kaynak: ${esc([r.my,...[...(r.src||'')].map(c=>SN[c])].filter(Boolean).join(', '))}.${r.fsrc?' Bayrak, MMSI numarasının ülke kodundan çıkarıldı.':''}${r.tsrc?' TEU, GT değerinden hesaplanan bir tahmindir; gerçek değeri biliyorsanız düzenleyin.':''}${r.conf?' Kaynaklar arasında farklı değerler var; doğrulayın.':''}</p>
+ ${r.gl?.length?`<p class="note">Genel listedeki farklı değerler: ${esc(r.gl.join('; '))}.</p>`:''}<p class="note">Kaynak: ${esc([r.my,...[...(r.src||'')].map(c=>SN[c])].filter(Boolean).join(', '))}.${r.fsrc?' Bayrak, MMSI numarasının ülke kodundan çıkarıldı.':''}${r.tsrc?' TEU, GT değerinden hesaplanan bir tahmindir; gerçek değeri biliyorsanız düzenleyin.':''}${r.conf?' Kaynaklar arasında farklı değerler var; doğrulayın.':''}</p>
  <div class="row">${S.full?'<button class="b main" data-a="edit">Düzenle</button>':''}${/^\d{7}$/.test(r.imo||'')?`<a class="b" style="display:inline-flex;align-items:center;text-decoration:none" href="https://www.vesselfinder.com/vessels/details/${r.imo}">VesselFinder’da aç</a><a class="b" style="display:inline-flex;align-items:center;text-decoration:none" href="https://www.google.com/search?q=%22IMO+${r.imo}%22">Web’de ara</a>`:''}${r.my&&S.full?`<button class="b" data-a="del">${base.has(id)?'Değişikliğimi geri al':'Gemiyi sil'}</button>`:''}<button class="b" data-a="x">Kapat</button></div></div>`;
  dlg.dataset.id=id;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function form(id,vals){const r=vals||(id?get(id):{})||{};
@@ -524,21 +532,23 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
   if(!best||best.sc<2)return say('Bu dosyada gemi başlıkları bulunamadı. En az gemi adı veya IMO ile bir sütun daha olmalı.');
   const head=best.a[best.i].map((h,i)=>String(h).trim()||'Sütun '+(i+1)),rows=best.a.slice(best.i+1).filter(r=>r.some(v=>v!==''));
   const used=new Set();imp={file:f.name,head,rows};
-  dlg.innerHTML=`<div class="dh"><h2>Sütunları onaylayın</h2><p>${esc(f.name)}, “${esc(best.n)}” sayfası, ${N(rows.length)} satır</p></div><div class="dc"><div class="form">${head.map((h,i)=>{let g=guess(h);if(used.has(g))g='';used.add(g);const sm=rows.find(r=>r[i]!==''&&r[i]!=null)?.[i];return`<label><span>${esc(h)}${sm!=null?', örnek: '+esc(String(sm).slice(0,24)):''}</span><select id="m-${i}"><option value="+">Ek bilgi olarak sakla</option><option value="-"${sm==null||/^(sn|sno|sirano|no)$/.test(key(h))?' selected':''}>Alma</option>${F.filter(f=>!f.ro).map(f=>`<option value="${f.k}"${f.k===g?' selected':''}>${f.t}</option>`).join('')}</select></label>`}).join('')}</div><p class="err" id="ferr" hidden></p><div class="row"><button class="b main" data-a="imp">${N(rows.length)} satırı ekle</button><button class="b" data-a="x">Vazgeç</button></div></div>`;
+  dlg.innerHTML=`<div class="dh"><h2>Sütunları onaylayın</h2><p>${esc(f.name)}, “${esc(best.n)}” sayfası, ${N(rows.length)} satır</p></div><div class="dc"><div class="form">${head.map((h,i)=>{let g=guess(h);if(used.has(g))g='';used.add(g);const sm=rows.find(r=>r[i]!==''&&r[i]!=null)?.[i];return`<label><span>${esc(h)}${sm!=null?', örnek: '+esc(String(sm).slice(0,24)):''}</span><select id="m-${i}"><option value="+">Ek bilgi olarak sakla</option><option value="-"${sm==null||/^(sn|sno|sirano|no)$/.test(key(h))?' selected':''}>Alma</option>${F.filter(f=>!f.ro).map(f=>`<option value="${f.k}"${f.k===g?' selected':''}>${f.t}</option>`).join('')}</select></label>`}).join('')}</div><label class="chk" style="margin-top:14px"><input type="checkbox" id="ust" checked> Listede farklı değer varsa benim dosyamdaki geçerli olsun</label><p class="err" id="ferr" hidden></p><div class="row"><button class="b main" data-a="imp">${N(rows.length)} satırı ekle</button><button class="b" data-a="x">Vazgeç</button></div></div>`;
   if(!dlg.open)dlg.showModal()}catch(x){say('Dosya açılamadı. Dosyanın .xlsx, .xls veya .csv olduğundan emin olun.')}};
 const day=v=>v>20000&&v<80000?new Date(Math.round((v-25569)*864e5)).getUTCFullYear():v;
 async function doImport(b){if(!ready)return ferr('Gemi listesi henüz yükleniyor. Birkaç saniye sonra yeniden deneyin.');
  const map=imp.head.map((h,i)=>$('m-'+i).value),pick=map.filter(m=>m.length>1);
  if(new Set(pick).size<pick.length)return ferr('Aynı alan iki sütuna verilmiş. Birini değiştirin.');
  if(!pick.includes('imo')&&!pick.includes('name'))return ferr('Gemi adı veya IMO sütununu seçin.');
- if(imp.rows.length>3000)return ferr('Bir seferde en çok 3.000 satır eklenebilir. Dosyayı bölün.');
+ if(imp.rows.length>8000)return ferr('Bir seferde en çok 8.000 satır eklenebilir. Dosyayı bölün.');
+ const ust=$('ust').checked,tips=new Map();for(const q of all)if(q.type&&!tips.has(norm(q.type)))tips.set(norm(q.type),q);
  b.disabled=true;let neu=0,upd=0,skip=0,bad=0;const jobs=new Map();
  for(const r of imp.rows){const f={},x={};map.forEach((m,i)=>{let v=r[i];if(v===''||v==null||m==='-')return;if(m==='+'){x[imp.head[i]]=String(v).trim();return}
    if(m==='year'){const s=String(v).match(/\b(1[89]|20)\d\d\b/);v=s?+s[0]:day(num(v))}else if(FK[m].n)v=num(v);else v=String(v).trim();if(m==='imo')v=(v.match(/\d{7}/)||[''])[0];if(v!==''&&v!=null)f[m]=v});
   if(!f.imo&&!f.name){skip++;continue}if(f.imo&&!okImo(f.imo))bad++;
-  if(f.type&&!f.cat){const t=norm(f.type),s=all.find(q=>q.type&&norm(q.type)===t);if(s){f.cat=s.cat;f.type=s.type}}
-  const id=f.imo||'k-'+key(f.name).slice(0,60)+(f.year||'');if(!f.imo&&!key(f.name)){skip++;continue}
-  const o=base.get(id);if(o){for(const k in f)if(o[k]!=null&&o[k]!==''&&!(k==='teu'&&o.tsrc)&&!(k==='cat'&&o.cat==='Belirsiz')){if(k!=='imo'&&k!=='cat'&&norm(o[k])!==norm(f[k]))x[FK[k].t+' (dosyada)']=String(f[k]);delete f[k]}upd++}else{mine.has(id)?upd++:neu++}
+  if(f.type&&!f.cat){const s=tips.get(norm(f.type));if(s){f.cat=s.cat;f.type=s.type}}
+  let id=f.imo||'k-'+key(f.name).slice(0,60)+(f.year||'');if(!f.imo&&!key(f.name)){skip++;continue}
+  if(!f.imo){let n=1;const b0=id;while(jobs.has(id))id=b0+'-'+(++n)}
+  const o=base.get(id);if(o){for(const k in f)if(k!=='imo'&&o[k]!=null&&norm(o[k])===norm(f[k])&&!(k==='teu'&&o.tsrc))delete f[k];else if(!ust&&o[k]!=null&&o[k]!==''&&!(k==='teu'&&o.tsrc)&&!(k==='cat'&&o.cat==='Belirsiz')){if(k!=='imo'&&k!=='cat'&&norm(o[k])!==norm(f[k]))x[FK[k].t+' (dosyada)']=String(f[k]);delete f[k]}upd++}else{mine.has(id)?upd++:neu++}
   const j=jobs.get(id);jobs.set(id,j?[{...j[0],...f},{...j[1],...x}]:[f,x])}
  b.textContent='Kaydediliyor…';
  try{await gemiSave(m=>{for(const [id,[f,x]] of jobs)upsert(m,id,f,x,imp.file)},'Excel eklendi: '+imp.file+' ('+jobs.size+' gemi)')}catch(e){b.disabled=false;b.textContent='Yeniden dene';return ferr(hata(e))}
